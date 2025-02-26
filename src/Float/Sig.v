@@ -492,6 +492,59 @@ unfold Rle_bool.
 now case Rcompare.
 Qed.
 
+Lemma le_correct_l :
+  forall x y xr,
+  F.toX x = Xreal xr ->
+  le x y =
+  match F.toX y with
+  | Xreal yr => Rle_bool xr yr
+  | Xnan => F.valid_ub y
+  end.
+Proof.
+intros x y xr Hx.
+unfold le.
+rewrite F.cmp_correct, F.valid_ub_correct.
+generalize (F.classify_correct y).
+generalize (F.classify_correct x).
+rewrite 2!F.real_correct, Hx.
+destruct (F.classify x) ; try easy.
+intros _.
+destruct (F.toX y) as [|yr].
+now destruct F.classify.
+destruct F.classify ; try easy.
+intros _.
+simpl.
+unfold Rle_bool.
+now case Rcompare.
+Qed.
+
+Lemma le_correct_r :
+  forall x y yr,
+  F.toX y = Xreal yr ->
+  le x y =
+  match F.toX x with
+  | Xreal xr => Rle_bool xr yr
+  | Xnan => F.valid_lb x
+  end.
+Proof.
+intros x y yr Hy.
+unfold le.
+rewrite F.cmp_correct, F.valid_lb_correct.
+generalize (F.classify_correct x).
+generalize (F.classify_correct y).
+rewrite 2!F.real_correct, Hy.
+destruct (F.classify y) ; try easy.
+intros _.
+destruct (F.toX x) as [|xr].
+simpl.
+now destruct F.classify.
+destruct F.classify ; try easy.
+intros _.
+simpl.
+unfold Rle_bool.
+now case Rcompare.
+Qed.
+
 Definition lt x y :=
   match F.cmp x y with
   | Xlt  => true

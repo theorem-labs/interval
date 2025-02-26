@@ -196,7 +196,6 @@ Module GenericFloat (Rad : Radix) <: FloatOps.
   set (z := Xlift2 _ _ _).
   unfold Xround, Xlift.
   case z; [exact I|intro z'].
-  unfold le_lower, Xneg; simpl; apply Ropp_le_contravar.
   now apply Generic_fmt.round_DN_pt, FLX.FLX_exp_valid.
   Qed.
 
@@ -395,7 +394,6 @@ Module GenericFloat (Rad : Radix) <: FloatOps.
   set (z := Xdiv _ _).
   unfold Xround, Xlift.
   case z; [exact I|intro z'].
-  unfold le_lower, Xneg; simpl; apply Ropp_le_contravar.
   now apply Generic_fmt.round_DN_pt, FLX.FLX_exp_valid.
   Qed.
 
@@ -427,7 +425,6 @@ Module GenericFloat (Rad : Radix) <: FloatOps.
   case FtoX; [easy|intro rx].
   unfold Xsqrt, Xsqrt_nan, Xsqrt', Xsqrt_nan'.
   case is_negative_spec; [easy|intros _].
-  unfold le_lower, Xneg; simpl; apply Ropp_le_contravar.
   now apply Generic_fmt.round_DN_pt, FLX.FLX_exp_valid.
   Qed.
 

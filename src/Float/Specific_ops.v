@@ -995,7 +995,7 @@ unfold mul_DN.
 rewrite mul_correct.
 unfold Xround, Xlift.
 set (z := Xmul _ _); case z; [exact I|]; intro zr.
-now apply Ropp_le_contravar, Generic_fmt.round_DN_pt, FLX.FLX_exp_valid.
+now apply Generic_fmt.round_DN_pt, FLX.FLX_exp_valid.
 Qed.
 
 (*
@@ -1314,7 +1314,7 @@ unfold add_DN.
 rewrite add_slow_correct.
 unfold Xround, Xlift.
 set (z := Xadd _ _); case z; [exact I|]; intro zr.
-now apply Ropp_le_contravar, Generic_fmt.round_DN_pt, FLX.FLX_exp_valid.
+now apply Generic_fmt.round_DN_pt, FLX.FLX_exp_valid.
 Qed.
 
 (*
@@ -1564,7 +1564,7 @@ unfold div_DN.
 rewrite div_correct.
 unfold Xround, Xlift.
 set (z := Xdiv _ _); case z; [exact I|]; intro zr.
-now apply Ropp_le_contravar, Generic_fmt.round_DN_pt, FLX.FLX_exp_valid.
+now apply Generic_fmt.round_DN_pt, FLX.FLX_exp_valid.
 Qed.
 
 (*
@@ -1750,7 +1750,7 @@ unfold Xround, Xlift.
 case toX; [easy|intro rx].
 unfold Xsqrt', Xsqrt_nan'.
 case is_negative_spec; [easy|intros _].
-now apply Ropp_le_contravar, Generic_fmt.round_DN_pt, FLX.FLX_exp_valid.
+now apply Generic_fmt.round_DN_pt, FLX.FLX_exp_valid.
 Qed.
 
 (*

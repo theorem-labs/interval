@@ -234,31 +234,57 @@ Definition le_upper x y :=
   end.
 
 Definition le_lower x y :=
-  le_upper (Xneg y) (Xneg x).
+  match x with
+  | Xnan => True
+  | Xreal xr =>
+    match y with
+    | Xnan => False
+    | Xreal yr => Rle xr yr
+    end
+  end.
 
 Lemma le_upper_refl : forall x, le_upper x x.
-Proof. destruct x; [easy|apply Rle_refl]. Qed.
+Proof.
+intros [|x].
+easy.
+apply Rle_refl.
+Qed.
 
 Lemma le_lower_refl : forall x, le_upper x x.
-Proof. destruct x; [easy|apply Rle_refl]. Qed.
+Proof.
+intros [|x].
+easy.
+apply Rle_refl.
+Qed.
+
+Lemma le_upper_neg :
+  forall x y,
+  le_lower y x ->
+  le_upper (Xneg x) (Xneg y).
+Proof.
+intros [|x] [|y] ; try easy.
+apply Ropp_le_contravar.
+Qed.
+
+Lemma le_lower_neg :
+  forall x y,
+  le_upper y x ->
+  le_lower (Xneg x) (Xneg y).
+Proof.
+intros [|x] [|y] ; try easy.
+apply Ropp_le_contravar.
+Qed.
 
 Lemma le_upper_trans :
   forall x y z,
   le_upper x y -> le_upper y z -> le_upper x z.
 Proof.
-intros x y z.
-case z.
-split.
-intro zr.
-case y.
-intros _ H.
-elim H.
-intros yr.
-case x.
-intros H _.
-elim H.
-intros xr.
-simpl.
+intros x y [|z].
+easy.
+destruct y as [|y].
+easy.
+destruct x as [|x].
+easy.
 apply Rle_trans.
 Qed.
 
@@ -266,7 +292,11 @@ Lemma le_lower_trans :
   forall x y z,
   le_lower x y -> le_lower y z -> le_lower x z.
 Proof.
-unfold le_lower.
-intros.
-eapply le_upper_trans ; eassumption.
+intros [|x] y z.
+easy.
+destruct y as [|y].
+easy.
+destruct z as [|z].
+easy.
+apply Rle_trans.
 Qed.

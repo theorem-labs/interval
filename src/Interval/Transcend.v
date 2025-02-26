@@ -706,9 +706,7 @@ assert (H: forall prec xi x,
   case (F.toX _) ; [easy|intro r].
   rewrite c1_8_correct, F.fromZ_correct by easy.
   simpl.
-  intro Hr.
-  apply Ropp_le_cancel in Hr.
-  intro H.
+  intros Hr H.
   assert (H' : (u <= 1 + / 256)%R).
   { now apply (Rle_trans _ _ _ H). }
   generalize (proj2 Ix).

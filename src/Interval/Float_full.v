@@ -183,7 +183,6 @@ case_eq (F'.le' xu (F.mul_DN prec (lower (T.pi4 prec)) (F.fromZ 4))).
     case F.toX; [easy|]; intro pi4r.
     simpl.
     intros [H _] Hu.
-    apply Ropp_le_cancel in Hu.
     intro H'; apply (Rle_trans _ _ _ H'); clear H'.
     apply Rle_trans with (1 := Hu).
     lra. }

@@ -721,7 +721,7 @@ intros prec [ |p|p]; unfold fromZ_DN.
       case_eq (BtoX (Bpred f')); [now simpl|intros r'' Hr''].
       now rewrite (BtoX_B2R _ _ Hr''). }
     simpl; rewrite Hr', Hr.
-    apply Ropp_le_contravar, (Rle_trans _ _ _ (Ulp.pred_le_id _ _ _)).
+    apply (Rle_trans _ _ _ (Ulp.pred_le_id _ _ _)).
     revert Rips; rewrite toX_Prim2B; fold f; intro H.
     rewrite <-(BtoX_B2R _ _ H); clear H.
     refine (Rle_trans _ _ _ _ (IZR_le _ _ H1)); fold e; right.
@@ -733,7 +733,6 @@ intros prec [ |p|p]; unfold fromZ_DN.
     now case f' as [sf'|sf'| |sf' mf' ef' Bf']; unfold B2SF; case Bsign;
       (try now intro H; discriminate H); [ | ];
         intro H; injection H; clear H; intros ->; [ |right]. }
-  apply Ropp_le_contravar.
   generalize (IZR_le _ _ H1); apply Rle_trans.
   revert Rips; rewrite toX_Prim2B; fold f e; intro Rips.
   revert Hlt.
@@ -800,7 +799,7 @@ intros [Hr [Hf _]]; split.
   replace (is_finite f) with true; [now case classify|symmetry].
   now unfold f; rewrite <-real_is_finite, B2Prim_Prim2B, real_correct, Rips. }
 case_eq (BtoX (Bldexp mode_NE f e)); [now simpl|intros rx Hrx].
-do 2 apply Ropp_le_contravar.
+apply Ropp_le_contravar.
 rewrite (BtoX_B2R _ _ Hrx); clear rx Hrx; simpl; rewrite Hr.
 rewrite Generic_fmt.round_generic.
 2:{ apply Generic_fmt.valid_rnd_N. }
@@ -1306,11 +1305,11 @@ unfold B2R at 2, bx.
 rewrite <-FtoR_split.
 case Bpred as [sx|sx| |sx mx ex Bx]; simpl; [ |now simpl..| ].
 { set (x' := FtoR _ _ _ _).
-  intro H; apply Ropp_le_contravar.
+  intro H.
   refine (Rle_trans _ _ _ _ (Ulp.pred_le_id radix2 (SpecFloat.fexp FloatOps.prec emax) _)).
   now rewrite <-H; right. }
 rewrite <-FtoR_split => ->.
-apply Ropp_le_contravar, Ulp.pred_le_id.
+apply Ulp.pred_le_id.
 Qed.
 
 Lemma add_DN_correct :
@@ -1371,7 +1370,6 @@ case Rlt_bool_spec => Hb.
   { intros [Rs _]; revert Rs; simpl => ->.
     rewrite Rxpy, Hrx, Hry.
     unfold b_x, b_y; rewrite Hx, Hy.
-    apply Ropp_le_contravar.
     apply Ulp.pred_round_le_id.
     { now apply FLT.FLT_exp_valid. }
     now apply Generic_fmt.valid_rnd_N. }
@@ -1381,7 +1379,6 @@ case Rlt_bool_spec => Hb.
   rewrite <-FtoR_split => ->.
   rewrite Rxpy, Hrx, Hry.
   unfold b_x, b_y; rewrite Hx, Hy.
-  apply Ropp_le_contravar.
   apply Ulp.pred_round_le_id.
   { now apply FLT.FLT_exp_valid. }
   now apply Generic_fmt.valid_rnd_N. }
@@ -1416,7 +1413,6 @@ rewrite Rabs_pos_eq.
   generalize (Generic_proof.FtoR_Rpos radix2 my ey).
   lra. }
 unfold b_x, b_y; rewrite Hx, Hy.
-intro H; apply Ropp_le_contravar; revert H.
 unfold round_mode.
 set (c := fun _ => _).
 change (SpecFloat.fexp _ _) with (FLT.FLT_exp (3 - emax - FloatOps.prec) FloatOps.prec).
@@ -1647,7 +1643,6 @@ case Rlt_bool_spec => Hb.
   { intros [Rs _]; revert Rs; simpl => ->.
     rewrite Rxmy, Hrx, Hry.
     unfold b_x, b_y; rewrite Hx, Hy.
-    apply Ropp_le_contravar.
     apply Ulp.pred_round_le_id.
     { now apply FLT.FLT_exp_valid. }
     now apply Generic_fmt.valid_rnd_N. }
@@ -1657,7 +1652,6 @@ case Rlt_bool_spec => Hb.
   rewrite <-FtoR_split => ->.
   rewrite Rxmy, Hrx, Hry.
   unfold b_x, b_y; rewrite Hx, Hy.
-  apply Ropp_le_contravar.
   apply Ulp.pred_round_le_id.
   { now apply FLT.FLT_exp_valid. }
   now apply Generic_fmt.valid_rnd_N. }
@@ -1705,7 +1699,6 @@ case (Req_dec eta 0) => Heta0.
   rewrite Heta0, Rplus_0_r.
   unfold b_x, b_y; rewrite Hx, Hy.
   intro Hb.
-  apply Ropp_le_contravar.
   apply Rle_trans with (bpow radix2 emax / (1 + eps))%R.
   2: { apply (Rmult_le_reg_r (1 + eps)).
     { revert Heps; compute; case Rcase_abs; lra. }
@@ -1727,7 +1720,6 @@ elim (Rmult_integral _ _ Hepseta); [ |lra]; intros ->.
 rewrite Rplus_0_r, Rmult_1_r.
 unfold b_x, b_y; rewrite Hx, Hy, <-Hsx'', <-Hsy''.
 intro H.
-apply Ropp_le_contravar.
 unfold negb; fold sum.
 apply (Rplus_le_reg_r eta).
 revert H; apply Rle_trans.
@@ -1932,7 +1924,6 @@ case Rlt_bool_spec.
   2: now destruct Bpred.
   destruct H as [H2 [H3 H4]].
   rewrite !B2R_BtoX, H2 by easy.
-  apply Ropp_le_contravar.
   apply Ulp.pred_round_le_id.
   now apply FLT.FLT_exp_valid.
   apply Generic_fmt.valid_rnd_N. }
@@ -1940,7 +1931,7 @@ intros Hb H1 _.
 simpl in H1.
 destruct xorb eqn:Hs.
 now destruct b_mxy as [|[|]| |].
-rewrite 2!B2R_BtoX by easy.
+rewrite 2!(B2R_BtoX (B754_finite _ _ _ _)) by easy.
 revert Hb.
 simpl Xmul. simpl Rmult.
 rewrite <- Operations.F2R_mult.
@@ -1963,7 +1954,6 @@ clear.
 intros H.
 change (Bpred _) with (Bmax_float).
 rewrite B2R_BtoX by easy.
-apply Ropp_le_contravar.
 eapply Rle_trans.
 2: apply (Ulp.pred_round_le_id radix2 (fexp FloatOps.prec emax) (round_mode mode_NE)).
 unfold Bmax_float.
@@ -2163,7 +2153,7 @@ unfold Xdiv', Xbind2. simpl.
 rewrite is_zero_correct_float.
 rewrite FtoR_split.
 destruct (Prim2B x) as [sx|sx| |sx mx ex Bx] eqn:Hx ; try easy.
-{ simpl. apply Ropp_le_contravar. unfold Rdiv at 2 ; rewrite Rmult_0_l. clear ; lra. }
+{ simpl. unfold Rdiv at 2 ; rewrite Rmult_0_l. clear ; lra. }
 { destruct sx, sy ; try easy ; cbn in HH |- *.
   destruct HH as [[HH _]|[_ HH]] ; try easy.
   apply Rle_not_lt with (2 := HH).
@@ -2187,7 +2177,6 @@ case Rlt_bool_spec.
   2: now destruct Bpred.
   destruct H as [H2 [H3 H4]].
   rewrite !B2R_BtoX, H2 by easy.
-  apply Ropp_le_contravar.
   apply Ulp.pred_round_le_id.
   now apply FLT.FLT_exp_valid.
   apply Generic_fmt.valid_rnd_N. }
@@ -2216,7 +2205,6 @@ rewrite Rabs_pos_eq.
 intros H.
 rewrite <- (SF2B'_B2SF b_mxy), H1.
 change (BtoX (Bpred _)) with (Xreal (FtoR radix2 false (shift_pos (Z.to_pos FloatOps.prec) 1 - 1) (emax - FloatOps.prec))).
-apply Ropp_le_contravar.
 apply Rnot_lt_le.
 intros H'.
 apply (Rle_not_lt _ _ H).
@@ -2319,7 +2307,7 @@ rewrite <-!B2SF_Prim2B.
 rewrite next_down_equiv, sqrt_equiv.
 case_eq (Prim2B x); [intros sx|intros [ | ]| |intros [ | ] mx ex Bx]; intro Hx;
   try reflexivity; [ | | ].
-{ intros _; apply Ropp_le_contravar; simpl; rewrite sqrt_0; lra. }
+{ intros _; simpl; rewrite sqrt_0; lra. }
 { intro H; discriminate H. }
 intros _.
 rewrite <-Hx.
@@ -2358,7 +2346,6 @@ case_eq b_s; [intro ss..| |intros ss ms es Hes]; intro Hs.
 { intros [Rs _]; revert Rs; simpl => ->.
   rewrite Rsx, Hrx.
   unfold b_x; rewrite Hx.
-  apply Ropp_le_contravar.
   apply Ulp.pred_round_le_id.
   { now apply FLT.FLT_exp_valid. }
   now apply Generic_fmt.valid_rnd_N. }
@@ -2368,7 +2355,6 @@ intros [Rs _]; revert Rs; simpl.
 rewrite <-FtoR_split => ->.
 rewrite Rsx, Hrx.
 unfold b_x; rewrite Hx.
-apply Ropp_le_contravar.
 apply Ulp.pred_round_le_id.
 { now apply FLT.FLT_exp_valid. }
 now apply Generic_fmt.valid_rnd_N.

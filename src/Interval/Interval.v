@@ -107,33 +107,20 @@ Lemma contains_le :
   contains (Ibnd xl xu) v ->
   le_lower xl v /\ le_upper v xu.
 Proof.
-intros xl xu v.
-case v.
-intro.
-elim H.
-intros r.
-case xl.
-intro.
-exact H.
-intros l (Hl, Hu).
-split.
-exact (Ropp_le_contravar _ _ Hl).
-exact Hu.
+now intros xl xu [|v].
 Qed.
 
 Lemma le_contains :
-  forall xl xu v,
-  le_lower xl (Xreal v) -> le_upper (Xreal v) xu ->
-  contains (Ibnd xl xu) (Xreal v).
+  forall xl xu x,
+  (forall l, xl = Xreal l -> (l <= x)%R) ->
+  (forall u, xu = Xreal u -> (x <= u)%R) ->
+  contains (Ibnd xl xu) (Xreal x).
 Proof.
-intros xl xu v.
-case xl.
-intros _ Hu.
-exact (conj I Hu).
-intros l Hl Hu.
-split.
-exact (Ropp_le_cancel _ _ Hl).
-exact Hu.
+intros [|xlr] [|xur] x Hl Hu ; split ; try easy.
+now apply Hu.
+now apply Hl.
+now apply Hl.
+now apply Hu.
 Qed.
 
 Definition subset xi yi :=
@@ -169,8 +156,10 @@ destruct H as [H|[H1 H2]].
   simpl in Hv. lra. }
 apply contains_le in Hv.
 apply le_contains.
-now apply le_lower_trans with (1 := H1).
-now apply le_upper_trans with (2 := H2).
+intros ylr ->.
+apply (le_lower_trans _ _ _ H1 (proj1 Hv)).
+intros yur ->.
+apply (le_upper_trans _ _ _ (proj2 Hv) H2).
 Qed.
 
 Definition domain' P b :=
@@ -182,26 +171,14 @@ Theorem bisect' :
   domain' P (Ibnd xm xu) ->
   domain' P (Ibnd xl xu).
 Proof.
-intros P xl xm xu Hl Hu x H.
-elim H.
-case_eq xm ; intros.
+intros P xl xm xu Hl Hu x [Hl' Hu'].
+destruct xm as [|xmr] eqn:Hxm.
+now apply Hu.
+destruct (Rle_dec x xmr) as [H|H].
+now apply Hl.
 apply Hu.
-rewrite H0.
-exact (conj I (proj2 H)).
-case (Rle_dec x r) ; intros Hr.
-apply Hl.
-apply le_contains.
-exact (proj1 (contains_le _ _ _ H)).
-rewrite H0.
-exact Hr.
-apply Hu.
-apply le_contains.
-rewrite H0.
-unfold le_lower.
-simpl.
-apply Ropp_le_contravar.
-auto with real.
-exact (proj2 (contains_le _ _ _ H)).
+refine (conj _ Hu').
+now apply Rlt_le, Rnot_le_lt.
 Qed.
 
 Definition not_empty xi :=
@@ -886,20 +863,18 @@ clear.
 intros x1 x2 H' Hext Hf3_int.
 destruct (I.convert Y) as [|l u].
 easy.
+assert (H := Rlt_le _ _ H').
 apply le_contains.
-- destruct l as [|rl]. easy.
-  unfold le_lower, le_upper. simpl.
-  apply Ropp_le_contravar.
+- intros lr ->.
   apply RInt_le_l ; try easy.
   intros x Hx.
   apply Hext.
-  now rewrite -> Rmin_left, Rmax_right ; try apply Rlt_le.
-- destruct u as [|ru]. easy.
-  unfold le_upper.
+  now rewrite Rmin_left, Rmax_right.
+- intros ur ->.
   apply RInt_le_r ; try easy.
   intros x Hx.
   apply Hext.
-  now rewrite -> Rmin_left, Rmax_right ; try apply Rlt_le.
+  now rewrite Rmin_left, Rmax_right.
 Qed.
 
 Definition midpoint xi :=

@@ -2110,13 +2110,6 @@ destruct b eqn:Hb.
   now apply sqrt_le_1_alt.
 Qed.
 
-Local Hint Resolve Rlt_le : mulauto.
-Local Hint Resolve Rle_trans : mulauto.
-Local Hint Resolve Rmult_le_compat_l : mulauto.
-Local Hint Resolve Rmult_le_compat_r : mulauto.
-Local Hint Resolve Rmult_le_compat_neg_l : mulauto.
-Local Hint Resolve Rmult_le_compat_neg_r : mulauto.
-
 Theorem mul_mixed_correct :
   forall prec yf,
   extension (fun x => Xmul x (F.toX yf)) (fun xi => mul_mixed prec xi yf).
@@ -2514,102 +2507,85 @@ case (sign_large_ xl xu).
       now apply Rmult_le_compat_neg_r.
 Qed.
 
-Ltac simpl_is_zero :=
-  let X := fresh "X" in
-  match goal with
-  | H: Rlt ?v 0 |- context [is_zero ?v] =>
-    destruct (is_zero_spec v) as [X|X] ;
-    [ rewrite X in H ; elim (Rlt_irrefl _ H) | idtac ]
-  | H: Rlt 0 ?v |- context [is_zero ?v] =>
-    destruct (is_zero_spec v) as [X|X] ;
-    [ rewrite X in H ; elim (Rlt_irrefl _ H) | idtac ]
-  | H: Rlt ?v 0 /\ _ |- context [is_zero ?v] =>
-    destruct (is_zero_spec v) as [X|X] ;
-    [ rewrite X in H ; elim (Rlt_irrefl _ (proj1 H)) | idtac ]
-    (*rewrite (Rcompare_correct_lt _ _ (proj1 H))*)
-  | H: _ /\ (Rlt ?v 0 /\ _) |- context [is_zero ?v] =>
-    destruct (is_zero_spec v) as [X|X] ;
-    [ rewrite X in H ; elim (Rlt_irrefl _ (proj1 (proj2 H))) | idtac ]
-    (*rewrite (Rcompare_correct_lt _ _ (proj1 (proj2 H)))*)
-  | H: Rlt 0 ?v /\ _ |- context [is_zero ?v] =>
-    destruct (is_zero_spec v) as [X|X] ;
-    [ rewrite X in H ; elim (Rlt_irrefl _ (proj1 H)) | idtac ]
-    (*rewrite (Rcompare_correct_gt _ _ (proj1 H))*)
-  | H: _ /\ (Rlt 0 ?v /\ _) |- context [is_zero ?v] =>
-    destruct (is_zero_spec v) as [X|X] ;
-    [ rewrite X in H ; elim (Rlt_irrefl _ (proj1 (proj2 H))) | idtac ]
-    (*rewrite (Rcompare_correct_gt _ _ (proj1 (proj2 H)))*)
-  end.
-
-Local Hint Resolve Rinv_lt_0_compat : mulauto.
-Local Hint Resolve Rinv_0_lt_compat : mulauto.
-Local Hint Resolve Rle_Rinv_pos : mulauto.
-Local Hint Resolve Rle_Rinv_neg : mulauto.
-
 Theorem div_mixed_r_correct :
   forall prec yf,
   extension (fun x => Xdiv x (F.toX yf)) (fun xi => div_mixed_r prec xi yf).
 Proof.
-intros prec yf [| xl xu] [| x]; trivial; [now unfold convert; case (_ && _)|].
-unfold convert at 1.
-case_eq (F.valid_lb xl); [|intros _ [H0 H1]; exfalso; lra].
-case_eq (F.valid_ub xu); [|intros _ _ [H0 H1]; exfalso; lra].
-intros Vxu Vxl.
-intros [Hxl Hxu].
+intros prec y [|xl xu] x Hx. easy.
+apply contains_le in Hx.
+destruct Hx as [xr -> Vxl Vxu Hxl Hxu].
 simpl.
-generalize (F.classify_correct yf).
-rewrite F.cmp_correct, F.zero_correct, F.real_correct, F'.classify_zero.
-case_eq (F.classify yf); intro Cyf;
-  [xreal_tac2; [easy|]|xreal_tac2; [|easy]..]; intros _; [|easy..].
-unfold Xcmp.
+rewrite F.cmp_correct, F'.classify_zero.
+generalize (F'.classify_real y).
+rewrite F.real_correct.
+intros Cy.
+destruct (F.toX y) as [|yr] eqn:Hy. easy.
+rewrite Cy by easy.
+rewrite F.zero_correct.
+simpl.
 unfold Xdiv'.
-simpl.
-case Rcompare_spec ; intros Hy ; try exact I ;
-  simpl; simpl_is_zero.
-{ elim (F.div_DN_correct prec xu yf); [intros Vl Hl|]; last first.
-  { unfold F.is_real_ub, F.is_real_lb, F.is_neg_real, F.is_pos_real.
-    left. split.
-    now destruct (F.toX xu).
-    now rewrite X. }
-  elim (F.div_UP_correct prec xl yf); [intros Vu Hu|]; last first.
-  { unfold F.is_real_ub, F.is_real_lb, F.is_neg_real, F.is_pos_real.
-    right. split.
-    now destruct F.toX.
-    now rewrite X. }
-  rewrite Vl, Vu.
+case Rcompare_spec ; intros Hyr.
+2: now rewrite is_zero_true.
+- assert (Zyr: is_zero yr = false) by now apply is_zero_false, Rlt_not_eq.
+  rewrite Zyr.
+  simpl.
+  destruct (F.div_DN_correct prec xu y) as [-> Hzl].
+  { left ; split.
+    unfold F.is_real_ub.
+    now case (F.toX xu).
+    unfold F.is_neg_real.
+    now rewrite Hy. }
+  destruct (F.div_UP_correct prec xl y) as [-> Hzu].
+  { right ; split.
+    unfold F.is_real_lb.
+    now case (F.toX xl).
+    unfold F.is_neg_real.
+    now rewrite Hy. }
   split.
-  { revert Hl; rewrite X.
-    xreal_tac (F.div_DN prec xu yf); [now simpl|].
-    revert Hxu; xreal_tac xu; [now simpl|]; intro Hxu.
-    unfold Xdiv, Xdiv'; simpl_is_zero.
-    unfold Rdiv ; eauto with mulauto. }
-  revert Hu; rewrite X.
-  xreal_tac (F.div_UP prec xl yf); [now simpl|].
-  revert Hxl; xreal_tac xl; [now simpl|]; intro Hxl.
-  unfold Xdiv, Xdiv'; simpl_is_zero.
-  unfold Rdiv ; eauto with mulauto. }
-elim (F.div_DN_correct prec xl yf); [intros Vl Hl|]; last first.
-{ unfold F.is_real_ub, F.is_real_lb, F.is_neg_real, F.is_pos_real.
-  right. split.
-  now destruct (F.toX xl).
-  now rewrite X. }
-elim (F.div_UP_correct prec xu yf); [intros Vu Hu|]; last first.
-{ unfold F.is_real_ub, F.is_real_lb, F.is_neg_real, F.is_pos_real.
-  left. split.
-  now destruct (F.toX xu).
-  now rewrite X. }
-rewrite Vl, Vu.
-split.
-{ revert Hl; rewrite X.
-  xreal_tac (F.div_DN prec xl yf); [now simpl|].
-  revert Hxl; xreal_tac xl; [now simpl|]; intro Hxl.
-  unfold Xdiv, Xdiv'; simpl_is_zero.
-  unfold Rdiv ; eauto with mulauto. }
-revert Hu; rewrite X.
-xreal_tac (F.div_UP prec xu yf); [now simpl|].
-revert Hxu; xreal_tac xu; [now simpl|]; intro Hxu.
-unfold Xdiv, Xdiv'; simpl_is_zero.
-unfold Rdiv ; eauto with mulauto.
+  + apply (le_lower_trans _ _ (Xreal _)) with (1 := Hzl).
+    destruct (F.toX xu) as [|xur]. easy.
+    rewrite Hy.
+    unfold Xdiv, Xdiv'.
+    rewrite Zyr.
+    apply Rmult_le_compat_neg_r with (2 := Hxu).
+    now apply Rlt_le, Rinv_lt_0_compat.
+  + apply (le_upper_trans (Xreal _)) with (2 := Hzu).
+    destruct (F.toX xl) as [|xlr]. easy.
+    rewrite Hy.
+    unfold Xdiv, Xdiv'.
+    rewrite Zyr.
+    apply Rmult_le_compat_neg_r with (2 := Hxl).
+    now apply Rlt_le, Rinv_lt_0_compat.
+- assert (Zyr: is_zero yr = false) by now apply is_zero_false, Rgt_not_eq.
+  rewrite Zyr.
+  simpl.
+  destruct (F.div_DN_correct prec xl y) as [-> Hzl].
+  { right ; split.
+    unfold F.is_real_lb.
+    now case (F.toX xl).
+    unfold F.is_pos_real.
+    now rewrite Hy. }
+  destruct (F.div_UP_correct prec xu y) as [-> Hzu].
+  { left ; split.
+    unfold F.is_real_ub.
+    now case (F.toX xu).
+    unfold F.is_pos_real.
+    now rewrite Hy. }
+  split.
+  + apply (le_lower_trans _ _ (Xreal _)) with (1 := Hzl).
+    destruct (F.toX xl) as [|xlr]. easy.
+    rewrite Hy.
+    unfold Xdiv, Xdiv'.
+    rewrite Zyr.
+    apply Rmult_le_compat_r with (2 := Hxl).
+    now apply Rlt_le, Rinv_0_lt_compat.
+  + apply (le_upper_trans (Xreal _)) with (2 := Hzu).
+    destruct (F.toX xu) as [|xur]. easy.
+    rewrite Hy.
+    unfold Xdiv, Xdiv'.
+    rewrite Zyr.
+    apply Rmult_le_compat_r with (2 := Hxu).
+    now apply Rlt_le, Rinv_0_lt_compat.
 Qed.
 
 Theorem div_correct :

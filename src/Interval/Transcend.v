@@ -138,19 +138,6 @@ change c1_8 with (iter_pos F.div2 8 c1); rewrite c1_n_correct.
 unfold F.toR, c1; rewrite F.fromZ_correct by easy; simpl; rewrite Rabs_R1; lra.
 Qed.
 
-Ltac bound_tac :=
-  unfold Xround, Xbind ;
-  match goal with
-  | |- (round ?r_DN ?p ?v <= ?v)%R =>
-    apply (proj1 (proj2 (Generic_fmt.round_DN_pt F.radix (FLX.FLX_exp (Zpos p)) v)))
-  | |- (?v <= round ?r rnd_UP ?p ?v)%R =>
-    apply (proj1 (proj2 (Generic_fmt.round_UP_pt F.radix (FLX.FLX_exp (Zpos p)) v)))
-  | |- (round ?r_DN ?p ?v <= ?w)%R =>
-    apply Rle_trans with (1 := proj1 (proj2 (Generic_fmt.round_DN_pt F.radix (FLX.FLX_exp (Zpos p)) v)))
-  | |- (?w <= round ?r rnd_UP ?p ?v)%R =>
-    apply Rle_trans with (2 := proj1 (proj2 (Generic_fmt.round_UP_pt F.radix (FLX.FLX_exp (Zpos p)) v)))
-  end.
-
 Notation toR := F.toR (only parsing).
 
 (* 0 <= inputs *)

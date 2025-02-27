@@ -786,22 +786,6 @@ Ltac xreal_tac2 :=
   | |- context [F.toX ?v] => xreal_tac v
   end.
 
-Ltac xreal_tac3 v :=
-  match goal with
-  | H: F.toX v = Xreal _ |- _ => rewrite H
-  | H: F.toX v = Xnan |- _ => rewrite H
-  | _ => xreal_tac v
-  end.
-
-Ltac bound_tac :=
-  unfold Xround, Xbind ;
-  match goal with
-  | |- (round ?r rnd_DN ?p ?v <= ?w)%R =>
-    apply Rle_trans with (1 := proj1 (proj2 (Generic_fmt.round_DN_pt F.radix (FLX.FLX_exp (Zpos p)) v)))
-  | |- (?w <= round ?r_UP ?p ?v)%R =>
-    apply Rle_trans with (2 := proj1 (proj2 (Generic_fmt.round_UP_pt F.radix (FLX.FLX_exp (Zpos p)) v)))
-  end.
-
 Lemma is_empty_correct :
   forall xi x,
   contains (convert xi) x ->

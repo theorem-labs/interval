@@ -69,25 +69,12 @@ Definition im1 := I.fromZ_small (-1).
 
 (** ** Auxiliary material *)
 
-Definition tmsize (tm : rpa) := Pol.size (approx tm).
-
-Definition tsize (t : T) : nat :=
-  match t with
-    | Const _ => 1
-    | Var => 2
-    | Tm tm => tmsize tm
-  end.
-
 Definition get_tm (u : U) X (t : T) : rpa :=
   match t with
     | Const c => TM_cst X c
     | Var => TM_var X (J.midpoint X)
     | Tm tm => tm (* ignore u, X in this branch *)
   end.
-
-Lemma size_get_tm u X t :
-  tmsize (get_tm u X t) = tsize t.
-Proof. by case: t. Qed.
 
 (** ** Define the main validity predicate *)
 

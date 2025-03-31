@@ -1173,9 +1173,6 @@ Qed.
 
 End GenericProof.
 
-Lemma size_TM_cst (X c : I.type) : Pol.size (approx (TM_cst X c)) = 1.
-Proof. by rewrite /TM_cst Pol.polyCE Pol.size_polyCons Pol.size_polyNil. Qed.
-
 Theorem TM_cst_correct (x0 : R) (ci X : I.type) (c : ExtendedR) :
   contains (I.convert X) (Xreal x0) ->
   contains (I.convert ci) c ->
@@ -1221,14 +1218,6 @@ Definition sizes := (Pol.size_polyNil, Pol.size_polyCons,
                      PolR.size_polyNil, PolR.size_polyCons,
                      Pol.size_set_nth, PolR.size_set_nth,
                      Pol.polyCE).
-
-Lemma size_TM_any (c X : I.type) n : Pol.size (approx (TM_any c X n)) = n.+1.
-Proof.
-rewrite /TM_any /=.
-case: n =>[|n] /=.
-  by rewrite !sizes.
-by rewrite Pol.size_set_nth !sizes maxnSS maxn0.
-Qed.
 
 Theorem TM_any_correct
   (x0 : R) (Y X : I.type) (n : nat) (f : R -> ExtendedR) :
@@ -1282,13 +1271,6 @@ rewrite /pol' {pol'} /pol0 /TM_any /=.
   by rewrite PolR.nth_polyNil if_same.
 Qed.
 
-Lemma size_TM_var (X X0 : I.type) : Pol.size (approx (TM_var X X0)) = 2.
-Proof.
-rewrite /TM_var Pol.size_set_nth
-Pol.polyXE Pol.size_lift Pol.oneE Pol.polyCE.
-by rewrite Pol.size_polyCons Pol.size_polyNil.
-Qed.
-
 Lemma TM_var_correct (x0 : R) (X0 X : I.type) :
   subset' (I.convert X0) (I.convert X) ->
   contains (I.convert X0) (Xreal x0) ->
@@ -1317,10 +1299,6 @@ move=> Hsubset Hx0 Hid.
 apply: TM_fun_eq; last apply: TM_var_correct Hsubset Hx0.
 by move=> *; rewrite Hid.
 Qed.
-
-Lemma size_TM_exp (X0 X : I.type) (n : nat) :
-  Pol.size (approx (TM_exp X0 X n)) = n.+1.
-Proof. by rewrite Pol.size_rec1. Qed.
 
 Lemma TM_exp_correct (x0 : R) (X0 X : I.type) n :
   subset' (I.convert X0) (I.convert X) ->
@@ -1368,10 +1346,6 @@ suff : P k /\ P k.+1 by case.
 elim: k => [|k [IHk0 IHk1]]; first by split.
 split; by [|apply: Hind].
 Qed.
-
-Lemma size_TM_sin (X0 X : I.type) (n : nat) :
-  Pol.size (approx (TM_sin X0 X n)) = n.+1.
-Proof. by rewrite Pol.size_rec2. Qed.
 
 Lemma TM_sin_correct (x0 : R) (X0 X : I.type) n :
   subset' (I.convert X0) (I.convert X) ->
@@ -1422,10 +1396,6 @@ constructor.
 - done.
 - move=> *; apply/ex_derive_n_is_derive_n/is_derive_n_sin.
 Qed.
-
-Lemma size_TM_cos (X0 X : I.type) (n : nat) :
-  Pol.size (approx (TM_cos X0 X n)) = n.+1.
-Proof. by rewrite Pol.size_rec2. Qed.
 
 Lemma TM_cos_correct (x0 : R) (X0 X : I.type) n :
   subset' (I.convert X0) (I.convert X) ->
@@ -1516,10 +1486,6 @@ help_is_derive_n_whole n x.
     rewrite /A !Rsimpl. rewrite -mul2n [INR (2 * _)%N]mult_INR; simpl (INR 2).
     field; by split.
 Qed.
-
-Lemma size_TM_atan (X0 X : I.type) (n : nat) :
-  Pol.size (approx (TM_atan X0 X n)) = n.+1.
-Proof. by rewrite Pol.size_grec1. Qed.
 
 Lemma TM_atan_correct (x0 : R) (X0 X : I.type) n :
   subset' (I.convert X0) (I.convert X) ->
@@ -1647,10 +1613,6 @@ help_is_derive_n n x.
     rewrite Rinv_l; last exact: not_0_INR.
     rewrite /A; ring.
 Qed.
-
-Lemma size_TM_tan (X0 X : I.type) (n : nat) :
-  Pol.size (approx (TM_tan X0 X n)) = n.+1.
-Proof. by rewrite /TM_tan; case: apart0; rewrite Pol.size_grec1. Qed.
 
 Lemma TM_tan_correct (x0 : R) (X0 X : I.type) n :
   subset' (I.convert X0) (I.convert X) ->
@@ -1802,13 +1764,6 @@ Definition TM_sqrt (X0 X : I.type) (n : nat) : rpa :=
   then RPA P (Ztech (T_sqrt prec) P (I.sqrt prec) X0 X n)
   else RPA P I.nai.
 
-Lemma size_TM_sqrt (X0 X : I.type) (n : nat) :
-  Pol.size (approx (TM_sqrt X0 X n)) = n.+1.
-Proof.
-by rewrite /TM_sqrt;
-  case: gt0; rewrite Pol.size_rec1.
-Qed.
-
 Lemma TM_sqrt_correct (x0 : R) (X0 X : I.type) n :
   subset' (I.convert X0) (I.convert X) ->
   contains (I.convert X0) (Xreal x0) ->
@@ -1905,10 +1860,6 @@ Definition TM_invsqrt (X0 X : I.type) (n : nat) : rpa :=
   if gt0 X
   then RPA P (Ztech (T_invsqrt prec) P (I_invsqrt prec) X0 X n)
   else RPA P I.nai.
-
-Lemma size_TM_invsqrt (X0 X : I.type) (n : nat) :
-  Pol.size (approx (TM_invsqrt X0 X n)) = n.+1.
-Proof. by rewrite /TM_invsqrt; case: gt0; rewrite Pol.size_rec1. Qed.
 
 Ltac Inc :=
   rewrite (*?*) INR_IZR_INZ;
@@ -2029,14 +1980,6 @@ Definition TM_power_int (p : Z) (X0 X : I.type) (n : nat) :=
     else RPA P I.nai
   else RPA P (Ztech (T_power_int prec p) P
                     (fun x => I.power_int prec x p) X0 X n).
-
-Lemma size_TM_power_int (p : Z) (X0 X : I.type) (n : nat) :
-  Pol.size (approx (TM_power_int p X0 X n)) = n.+1.
-Proof.
-rewrite /TM_power_int.
-case: p => [|p|p]; last case: apart0;
-  by rewrite (@Pol.size_dotmuldiv (n.+1)) ?(Pol.size_rec1, size_rec1up).
-Qed.
 
 Lemma toR_power_int p x : (0 <= p)%Z \/ x <> R0 ->
   powerRZ x p = proj_val (Xpower_int' x p).
@@ -2253,10 +2196,6 @@ Definition TM_inv (X0 X : I.type) (n : nat) :=
     RPA P (Ztech (T_inv prec) P (I.inv prec) X0 X n)
   else RPA P I.nai.
 
-Lemma size_TM_inv (X0 X : I.type) (n : nat) :
-  Pol.size (approx (TM_inv X0 X n)) = n.+1.
-Proof. by rewrite /TM_inv; case: apart0 =>/=; rewrite Pol.size_rec1. Qed.
-
 Lemma TM_inv_correct (x0 : R) (X0 X : I.type) n :
   subset' (I.convert X0) (I.convert X) ->
   contains (I.convert X0) (Xreal x0) ->
@@ -2346,13 +2285,6 @@ Definition TM_ln (X0 X : I.type) (n : nat) : rpa :=
   if gt0 X then
     RPA P (Ztech (T_ln prec) P (I.ln prec) X0 X n)
   else RPA P I.nai.
-
-Lemma size_TM_ln (X0 X : I.type) (n : nat) :
-  Pol.size (approx (TM_ln X0 X n)) = n.+1.
-Proof.
-by rewrite /TM_ln; case: gt0; case: n => [|n] /=; rewrite !sizes
-  ?(@Pol.size_dotmuldiv n.+1, Pol.size_rec1, size_rec1up, size_behead).
-Qed.
 
 Lemma powerRZ_opp x n :
   x <> 0%R -> powerRZ x (- n) = / (powerRZ x n).
@@ -2610,14 +2542,6 @@ Definition TM_mul_mixed (a : I.type) (M : rpa) : rpa :=
 Definition TM_div_mixed_r (M : rpa) (b : I.type) : rpa :=
   RPA (Pol.map (I.div prec ^~ b) (approx M))
       (I.div prec (error M) b).
-
-Lemma size_TM_mul_mixed (a : I.type) M :
-  Pol.size (approx (TM_mul_mixed a M)) = Pol.size (approx M).
-Proof. by rewrite Pol.size_map. Qed.
-
-Lemma size_TM_div_mixed_r M (b : I.type) :
-  Pol.size (approx (TM_div_mixed_r M b)) = Pol.size (approx M).
-Proof. by rewrite Pol.size_map. Qed.
 
 Lemma TM_mul_mixed_correct (a : I.type) M (x0 : R) (X : interval) f (y : R) :
   a >: y ->
@@ -2948,40 +2872,10 @@ apply: negbTE; rewrite -ltnNge ltnS.
 exact: leq_trans (ltnW Hi) Hn.
 Qed.
 
-Lemma size_TM_add Mf Mg :
-  Pol.size (approx (TM_add Mf Mg)) =
-  maxn (Pol.size (approx Mf)) (Pol.size (approx Mg)).
-Proof.
-by rewrite /TM_add /= Pol.size_add.
-Qed.
-
-Lemma size_TM_mul Mf Mg n (X0 X : I.type) :
-  Pol.size (approx (TM_mul Mf Mg X0 X n)) = n.+1.
-Proof. by rewrite /TM_mul /= Pol.size_mul_trunc. Qed.
-
-Lemma size_TM_sub Mf Mg :
-  Pol.size (approx (TM_sub Mf Mg)) =
-  maxn (Pol.size (approx Mf)) (Pol.size (approx Mg)).
-Proof. by rewrite /TM_sub /= Pol.size_sub. Qed.
-
-Lemma size_TM_opp Mf :
-  Pol.size (approx (TM_opp Mf)) = Pol.size (approx Mf).
-Proof. by rewrite /TM_opp /= Pol.size_opp. Qed.
-
 Definition TM_horner n p (Mf : rpa) (X0 X : I.type) : rpa :=
   @Pol.fold rpa
   (fun a b => (TM_add (TM_cst X a) (TM_mul b Mf X0 X n)))
   (TM_cst X I.zero) p.
-
-Lemma size_TM_horner n p Mf (X0 X : I.type) :
-  Pol.size (approx (TM_horner n p Mf X0 X)) = (if 0 < Pol.size p then n else 0).+1.
-Proof.
-rewrite /TM_horner.
-elim/Pol.poly_ind: p =>[|a p IHp].
-  by rewrite Pol.fold_polyNil Pol.size_polyNil size_TM_cst.
-by rewrite Pol.fold_polyCons Pol.size_polyCons size_TM_add size_TM_mul
-  size_TM_cst max1n.
-Qed.
 
 (** A padding function to change the size of a polynomial over R while
     keeping the same coefficients. *)
@@ -3260,11 +3154,6 @@ rewrite /TM_div.
 apply: TM_mul_correct =>//.
 exact: TM_inv_comp_correct.
 Qed.
-
-Lemma size_TM_comp (X0 X : I.type) (Tyg : TM_type) (TMf : rpa) (n : nat) :
-  (forall Y0 Y k, 0 < Pol.size (approx (Tyg Y0 Y k))) ->
-  Pol.size (approx (TM_comp Tyg TMf X0 X n)) = n.+1.
-Proof. by move=> Hsize; rewrite size_TM_horner ifT // Hsize. Qed.
 
 End PrecArgument.
 

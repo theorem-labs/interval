@@ -1065,7 +1065,6 @@ Lemma fun_gen_correct
   (fx : R -> ExtendedR)
   (ft := fun_gen fi ftm) :
   (forall prec : I.precision, I.extension (Xbind fx) (fi prec)) ->
-  (forall prec X0 X n, tmsize (ftm prec X0 X n) = n.+1) ->
   (forall prec x0 X0 X n,
     subset' (I.convert X0) (I.convert X) ->
     contains (I.convert X0) (Xreal x0) ->
@@ -1074,7 +1073,7 @@ Lemma fun_gen_correct
   approximates X tf f ->
   approximates X (ft u X tf) (fun x => Xbind fx (f x)).
 Proof.
-move=> Hext Hsiz Hvalid u X [c| |tm] f Hmain Hne.
+move=> Hext Hvalid u X [c| |tm] f Hmain Hne.
 - destruct (Hmain Hne) as [Hf|[y Hy1 Hy2]].
   left.
   { apply contains_Xnan.
@@ -1144,7 +1143,6 @@ Theorem inv_correct :
 Proof.
 apply: fun_gen_correct =>//.
 - exact: I.inv_correct.
-- exact: size_TM_inv.
 - exact: TM_inv_correct.
 Qed.
 
@@ -1157,7 +1155,6 @@ Theorem sqrt_correct :
 Proof.
 apply: fun_gen_correct =>//.
 - exact: I.sqrt_correct.
-- exact: size_TM_sqrt.
 - exact: TM_sqrt_correct.
 Qed.
 
@@ -1170,7 +1167,6 @@ Theorem exp_correct :
 Proof.
 apply: fun_gen_correct =>//.
 - exact: I.exp_correct.
-- exact: size_TM_exp.
 - exact: TM_exp_correct.
 Qed.
 
@@ -1183,7 +1179,6 @@ Theorem ln_correct :
 Proof.
 apply: fun_gen_correct =>//.
 - exact: I.ln_correct.
-- exact: size_TM_ln.
 - exact: TM_ln_correct.
 Qed.
 
@@ -1196,7 +1191,6 @@ Theorem cos_correct :
 Proof.
 apply: fun_gen_correct =>//.
 - exact: I.cos_correct.
-- exact: size_TM_cos.
 - exact: TM_cos_correct.
 Qed.
 
@@ -1209,7 +1203,6 @@ Theorem sin_correct :
 Proof.
 apply: fun_gen_correct =>//.
 - exact: I.sin_correct.
-- exact: size_TM_sin.
 - exact: TM_sin_correct.
 Qed.
 
@@ -1222,7 +1215,6 @@ Theorem tan_correct :
 Proof.
 apply: fun_gen_correct =>//.
 - exact: I.tan_correct.
-- exact: size_TM_tan.
 - exact: TM_tan_correct.
 Qed.
 
@@ -1235,7 +1227,6 @@ Theorem atan_correct :
 Proof.
 apply: fun_gen_correct =>//.
 - exact: I.atan_correct.
-- exact: size_TM_atan.
 - exact: TM_atan_correct.
 Qed.
 
@@ -1268,7 +1259,6 @@ apply: (fun_gen_correct
   (ftm := fun prec => TM_power_int prec _)
   (fx := fun x => Xpower_int (Xreal x) _)) =>//;
 try (by move=> *; apply: I.power_int_correct);
-try (by move=> *; rewrite /tmsize size_TM_power_int);
 by move=> *; apply: TM_power_int_correct.
 Qed.
 

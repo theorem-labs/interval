@@ -170,7 +170,6 @@ Definition eval (u : U) (t : T) (Y X : I.type) : I.type :=
   | Var => X
   | Tm tm =>
     let X0 := J.midpoint Y in
-    let tm := get_tm u Y t in
     I.add u.1
       (Bnd.ComputeBound u.1 (approx tm) (I.sub u.1 X X0))
       (error tm)
@@ -204,9 +203,7 @@ case.
 (* Var *)
 by case: x Hx Hsubset => [|x] Hx Hsubset //= ->.
 (* Tm *)
-move=> Hf.
-have /= {Hf} := get_tm_correct u Hf=> Htm.
-move/(_ HneY): Htm.
+move/(_ HneY).
 case => [Hdef Hnai Hzero _ Hmain].
 set c0 := proj_val (I.F.convert (I.midpoint Y)).
 have [qx Hcont Hdelta] := Hmain.

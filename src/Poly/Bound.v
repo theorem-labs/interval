@@ -80,9 +80,9 @@ have->: r = PolR.horner tt (PolR.set_nth p 0 r) 0%R.
   rewrite PolR.nth_set_nth eqxx pow_O Rmult_1_r big1 ?Rplus_0_r //.
   by move=> i _; rewrite pow_ne_zero ?Rmult_0_r.
 apply: ComputeBound_correct =>//.
-have->: pi = Pol.set_nth pi 0 (Pol.nth pi 0).
-  by rewrite Pol.set_nth_nth // E.
-exact: Pol.set_nth_correct.
+intros k.
+rewrite PolR.nth_set_nth.
+by case eqP => [->|].
 Qed.
 
 End PolyBoundThm.

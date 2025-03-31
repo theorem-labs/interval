@@ -206,9 +206,6 @@ Parameter nth_set_nth : forall p n val k,
 
 Parameter nth_default : forall p n, size p <= n -> nth p n = C.zero.
 
-(* FIXME: Is the following mandatory? *)
-Parameter set_nth_nth : forall p n, n < size p -> set_nth p n (nth p n) = p.
-
 End PolyOps.
 
 Module FullR <: FullOps.
@@ -396,18 +393,6 @@ Proof. by rewrite /nth nth_set_nth. Qed.
 
 Lemma nth_default p n : size p <= n -> nth p n = C.zero.
 Proof. by move=> *; rewrite /nth nth_default. Qed.
-
-Lemma set_nth_nth p n : n < size p -> set_nth p n (nth p n) = p.
-Proof.
-move=> H.
-apply: (eq_from_nth (x0 := C.zero)).
-  by rewrite seq.size_set_nth; apply/maxn_idPr.
-move=> i Hi.
-rewrite seq.size_set_nth in Hi.
-move/maxn_idPr: (H) (Hi) =>-> Hn.
-rewrite seq.nth_set_nth /=.
-by case E : (i == n); first by rewrite (eqP E).
-Qed.
 
 Lemma size_polyNil : size polyNil = 0.
 Proof. done. Qed.

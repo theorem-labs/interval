@@ -17,6 +17,9 @@ build-image:
     - docker build --force-rm -t "$BUILD_IMAGE" - < misc/Dockerfile
     - docker push "$BUILD_IMAGE"
     - docker rmi "$BUILD_IMAGE"
+  rules:
+    - changes:
+        - misc/Dockerfile
   tags:
     - large
 

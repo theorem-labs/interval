@@ -309,7 +309,7 @@ unfold classify.
 rewrite classify_spec.
 unfold SF64classify, SFclassify.
 case Prim2SF; [now intros [ | ]..|now simpl| ].
-now intros [ | ] m e; case Pos.eqb.
+now intros [ | ] m e; (try case Pos.eqb); (try case Z.eqb).
 Qed.
 
 Lemma valid_ub_correct :
@@ -322,7 +322,7 @@ unfold classify.
 rewrite classify_spec.
 unfold SF64classify, SFclassify.
 case Prim2SF; [now intros [ | ]..|now simpl| ].
-now intros [ | ] m e; case Pos.eqb.
+now intros [ | ] m e; (try case Pos.eqb); (try case Z.eqb).
 Qed.
 
 Lemma classify_correct :
@@ -338,7 +338,7 @@ rewrite classify_spec.
 unfold SF64classify, SFclassify.
 unfold toX, toF, FtoX.
 case Prim2SF; [now intros [ | ]..|reflexivity| ].
-now intros [ | ] m e; case Pos.eqb.
+now intros [ | ] m e; (try case Pos.eqb); (try case Z.eqb).
 Qed.
 
 Lemma is_nan_correct :
@@ -2528,8 +2528,8 @@ assert (Hmagmh : (mh <> 0 -> 0 < Raux.mag radix2 (IZR mh) <= FloatOps.prec)%Z).
   now apply IZR_lt. }
 assert (Hmagmh1 : (mh + 1 = 2 ^ FloatOps.prec
                    \/ 0 < Raux.mag radix2 (IZR (mh + 1)) <= FloatOps.prec)%Z).
-{ assert (H := Ztac.Zlt_le_add_1 _ _ (proj2 Hmh)).
-  rewrite Z.le_lteq in H; destruct H as [H|H]; [right|now left].
+{ assert (mh + 1 < 2 ^ FloatOps.prec \/ mh + 1 = 2 ^ FloatOps.prec)%Z as [H|H] by lia.
+  2: now left. right.
   split.
   { now apply mag_gt_bpow; simpl; rewrite Rabs_pos_eq; apply IZR_le; lia. }
   apply mag_le_bpow; [now apply IZR_neq; lia| ].

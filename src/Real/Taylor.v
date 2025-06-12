@@ -20,7 +20,7 @@ the economic rights, and the successive licensors have only limited
 liability. See the COPYING file for more details.
 *)
 
-From Coq Require Import Reals Psatz.
+From Coq Require Import Arith Reals Psatz.
 From Coquelicot Require Import Coquelicot.
 
 Require Import Stdlib.

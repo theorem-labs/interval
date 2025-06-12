@@ -140,10 +140,13 @@ rewrite /s1 /s2 /x3; clear.
 rewrite Rmult_comm.
 rewrite big_mkord big_distrl.
 apply: eq_bigr=> i _.
+destruct i as [i Hi].
 rewrite /PolR.tail /PolR.nth nth_drop.
 (* some bookkeeping about powers *)
 rewrite -!(pow_powerRZ _ 3).
-rewrite /= !Rmult_assoc; f_equal; ring.
+rewrite /= !Rmult_assoc.
+apply f_equal. change (0 + i) with i.
+ring.
 by rewrite addnC leq_subnK.
 move=> i /andP [Hi _].
 by rewrite PolR.nth_default ?Rmult_0_l.

@@ -12,8 +12,13 @@ let decompose_app = EConstr.decompose_app
 let decompose_app = Termops.decompose_app_vect
 #endif
 
-let find_reference t x =
-  lazy (EConstr.of_constr (constr_of_global (Coqlib.gen_reference_in_modules "Interval" [t] x)))
+let find_reference dir =
+  let dp = Names.DirPath.make (List.rev_map Names.Id.of_string dir) in
+  fun s -> lazy (
+  let sp = Libnames.make_path dp (Names.Id.of_string s) in
+  let qid = Libnames.qualid_of_path sp in
+  let r = Smartlocate.global_with_alias qid in
+  EConstr.of_constr (constr_of_global r))
 
 let is_global evd c t = EConstr.eq_constr evd (Lazy.force c) t
 

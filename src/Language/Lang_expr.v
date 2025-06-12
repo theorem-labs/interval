@@ -1,5 +1,5 @@
 From Coq Require Import PrimInt63 Sint63 Floats PArray.
-From Coq Require Import Bool List Reals Lia Lra.
+From Coq Require Import Bool List ZArith Reals Lia Lra.
 
 From Flocq Require Import Core PrimFloat BinarySingleNaN Operations.
 
@@ -2021,6 +2021,7 @@ destruct (Uint63.ltbP x min_int) as [_ | P']; [easy |]. clear H.
 destruct (Uint63.eqb (- x) 0) eqn:H.
 { apply eqb_correct in H. change 0%uint63 with (- 0)%uint63 in H.
   apply PrimInt63_opp_inj in H. rewrite H in P'. cbn in P'. lia. }
+change (0 - x)%uint63 with (- x)%uint63 in P.
 destruct (eqbP (- x) 0) as [_ | P'']; [easy |].
 assert (H': x <> 0%uint63) by now intros ->. apply Zle_lt_or_eq in P.
 destruct P as [P | P]; [generalize (Uint63.to_Z_bounded (- x)); lia |].

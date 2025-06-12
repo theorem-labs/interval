@@ -17,7 +17,7 @@ the economic rights, and the successive licensors have only limited
 liability. See the COPYING file for more details.
 *)
 
-From Coq Require Import Bool Reals.
+From Coq Require Import Arith Bool Reals.
 From Flocq Require Import Zaux Raux.
 From Coq Require Import List.
 From Coquelicot Require Import Coquelicot.

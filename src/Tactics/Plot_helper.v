@@ -17,7 +17,7 @@ the economic rights, and the successive licensors have only limited
 liability. See the COPYING file for more details.
 *)
 
-From Coq Require Import Reals List.
+From Coq Require Import ZArith Reals List.
 
 Require Import Sig.
 Require Import Generic_proof.

@@ -1,3 +1,8 @@
+Version 4.11.2
+--------------
+
+* ensured compatibility from Coq 8.13 to Rocq 9.0
+
 Version 4.11.1
 --------------
 

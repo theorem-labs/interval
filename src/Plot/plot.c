@@ -171,11 +171,11 @@ let display_plot_aux env evd p f =
       | None ->
           let e = Sys.command (Printf.sprintf "(gnuplot %s ; rm %s) &" file file) in
           if e <> 0 then
-            CErrors.user_err ~hdr:"plot" (Pp.str "Gnuplot not found")
+            CErrors.user_err (Pp.str "Gnuplot not found")
       | Some _ -> ()
       end
   | exception (Unrecognized e) ->
-      CErrors.user_err ~hdr:"plot"
+      CErrors.user_err
         Pp.(str "Cannot parse" ++ spc () ++ Printer.pr_econstr_env env evd e)
 
 let display_plot p f ~pstate =
@@ -214,13 +214,25 @@ let cgenarg a = Constrexpr.CGenarg a
 let cgenarg a = Constrexpr.CHole (None, Namegen.IntroAnonymous, Some a)
 #endif
 
+#if COQVERSION >= 90100
+let next_global_ident_away id avoid = Namegen.next_global_ident_away (Global.safe_env ()) id avoid
+#else
+let next_global_ident_away = Namegen.next_global_ident_away
+#endif
+
+#if COQVERSION >= 90100
+let wit_ltac_in_term = Ltac_plugin.Tacarg.wit_ltac_in_term
+#else
+let wit_ltac_in_term = Ltac_plugin.Tacarg.wit_tactic
+#endif
+
 let perform_tac nam bl tac =
-  let arg = Genarg.in_gen (Genarg.rawwit Ltac_plugin.Tacarg.wit_tactic) tac in
+  let arg = Genarg.in_gen (Genarg.rawwit wit_ltac_in_term) tac in
   let term = CAst.make (cgenarg arg) in
   let env = Global.env () in
   let name =
     match nam with
-    | None -> Namegen.next_global_ident_away (Names.Id.of_string "__") Names.Id.Set.empty
+    | None -> next_global_ident_away (Names.Id.of_string "__") Names.Id.Set.empty
     | Some n -> n in
   let evd = Evd.from_env env in
   let evd, (body, typ), impargs =
@@ -263,7 +275,12 @@ open Vernacextend
 let () =
   vernac_extend
     ~command:"VernacPlot"
-    ~classifier:(fun _ -> classify_as_query) ?entry:None
+#if COQVERSION >= 90100
+    ~classifier:(fun ~atts:_ _ -> classify_as_query)
+#else
+    ~classifier:(fun _ -> classify_as_query)
+#endif
+    ?entry:None
     [TyML (false,
         TyTerminal ("Plot",
         TyNonTerminal (Extend.TUentry (Genarg.get_arg_tag Stdarg.wit_constr),
@@ -309,7 +326,12 @@ let () =
 #endif
           Attributes.unsupported_attributes atts;
           vtdefault (fun () -> perform_tac (Some name) bl tac)),
-        Some (fun name bl tac -> VtSideff ([name], VtLater)));
+#if COQVERSION >= 90100
+        Some (fun name bl tac ~atts:_ -> VtSideff ([name], VtLater))
+#else
+        Some (fun name bl tac -> VtSideff ([name], VtLater))
+#endif
+       );
      TyML (false,
         TyTerminal ("Do",
         TyNonTerminal (Extend.TUentry (Genarg.get_arg_tag Ltac_plugin.Tacarg.wit_tactic),
@@ -321,4 +343,9 @@ let () =
 #endif
           Attributes.unsupported_attributes atts;
           vtdefault (fun () -> perform_tac None [] tac)),
-        Some (fun tac -> VtSideff ([], VtLater)))]
+#if COQVERSION >= 90100
+        Some (fun tac ~atts:_ -> VtSideff ([], VtLater))
+#else
+        Some (fun tac -> VtSideff ([], VtLater))
+#endif
+       )]

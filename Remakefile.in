@@ -70,7 +70,7 @@ src/Tactic_float.v: @PRIM_FLOAT_TAC@ Remakefile
 	cp @PRIM_FLOAT_TAC@ src/Tactic_float.v
 
 %.vo: %.v | src/Tactic_float.v src/Plot.v src/Missing/Int63Compat.v src/Missing/MathComp1or2.v
-	@COQDEP@ -R src Interval $< | @REMAKE@ -r $@
+	@COQDEP@ @COQDEPFLAGS@ -R src Interval $< | @REMAKE@ -r $@
 	@COQC@ @COQEXTRAFLAGS@ -R src Interval $<
 
 COQPKGS = clib engine kernel interp lib library parsing pretyping printing proofs tactics toplevel vernac plugins.ltac

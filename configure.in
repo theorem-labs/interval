@@ -69,6 +69,13 @@ if test ! "$COQDOC"; then
 fi
 AC_MSG_RESULT([$COQDOC])
 
+if test "$COQVERSION" -lt 90000; then
+   COQDEPFLAGS=
+else
+   COQDEPFLAGS="-worker ''"
+fi
+AC_SUBST(COQDEPFLAGS)
+
 AC_ARG_VAR(COQEXTRAFLAGS, [extra flags passed to Coq compiler [empty]])
 
 AC_ARG_VAR(OCAMLFIND, [OCaml package manager [ocamlfind]])

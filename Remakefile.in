@@ -66,11 +66,17 @@ configure config.status: configure.in
 	autoconf
 	./config.status --recheck
 
+tools/vdep.ml: tools/vdep.mll
+	@OCAMLLEX@ -o $@ $<
+
+tools/vdep.exe: tools/vdep.ml
+	@OCAMLFIND@ ocamlc -o $@ $<
+
 src/Tactic_float.v: @PRIM_FLOAT_TAC@ Remakefile
 	cp @PRIM_FLOAT_TAC@ src/Tactic_float.v
 
-%.vo: %.v | src/Tactic_float.v src/Plot.v src/Missing/Int63Compat.v src/Missing/MathComp1or2.v
-	@COQDEP@ @COQDEPFLAGS@ -R src Interval $< | @REMAKE@ -r $@
+%.vo: %.v | src/Tactic_float.v src/Plot.v src/Missing/Int63Compat.v src/Missing/MathComp1or2.v tools/vdep.exe
+	tools/vdep.exe -R src Interval $< | @REMAKE@ -r $@
 	@COQC@ @COQEXTRAFLAGS@ -R src Interval $<
 
 COQPKGS = clib engine kernel interp lib library parsing pretyping printing proofs tactics toplevel vernac plugins.ltac
@@ -132,11 +138,11 @@ check: src/Tactic.vo src/Plot.vo
 testsuite/clean:
 	rm -f testsuite/failures-*.log
 
-deps.dot: $(VFILES)
+deps.dot: $(VFILES) Remakefile.in | tools/vdep.exe
 	(echo "digraph interval_deps {" ;
 	echo "node [shape=ellipse, style=filled, URL=\"html/Interval.\N.html\", color=black];";
-	(cd src ; @COQDEP@ -m Plot/META.coq-interval -R . Interval $(addsuffix .v,$(FILES))) |
-	  sed -n -e 's,/,.,g;s/[.]vo.*: [^ ]*[.]v//p' |
+	(cd src ; ../tools/vdep.exe -R . Interval $(addsuffix .v,$(FILES))) |
+	  sed -n -e 's,/,.,g;s/[.]vo.*://p' |
 	  grep -v META |
 	  while read src dst; do
 	    color=$$(echo "$src" | sed -e 's,Real.*,turquoise,;s,Interval[.].*,plum,;s,Integral.*,lightcoral,;s,Poly.*,yellow,;s,Float.*,lightskyblue,;s,Eval.*,lawngreen,;s,Language.*,khaki,;s,Tactics.*,lightcyan,;s,Missing.*,lightgrey,;s,[A-Z].*,white,')

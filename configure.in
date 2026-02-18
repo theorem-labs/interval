@@ -48,17 +48,6 @@ fi
 AC_SUBST(COQROOT)
 AC_SUBST(INT63_EXPORT)
 
-AC_ARG_VAR(COQDEP, [Coq dependency analyzer command [coqdep]])
-AC_MSG_CHECKING([for coqdep])
-if test ! "$COQDEP"; then
-   COQDEP=`which ${COQBIN}coqdep`
-   if test ! "$COQDEP"; then
-      AC_MSG_RESULT([not found])
-      AC_MSG_ERROR([missing Coq dependency analyzer])
-   fi
-fi
-AC_MSG_RESULT([$COQDEP])
-
 AC_ARG_VAR(COQDOC, [Coq documentation generator command [coqdoc]])
 AC_MSG_CHECKING([for coqdoc])
 if test ! "$COQDOC"; then
@@ -68,13 +57,6 @@ if test ! "$COQDOC"; then
    fi
 fi
 AC_MSG_RESULT([$COQDOC])
-
-if test "$COQVERSION" -lt 90000; then
-   COQDEPFLAGS=
-else
-   COQDEPFLAGS="-worker ''"
-fi
-AC_SUBST(COQDEPFLAGS)
 
 AC_ARG_VAR(COQEXTRAFLAGS, [extra flags passed to Coq compiler [empty]])
 
@@ -87,6 +69,11 @@ if test ! "$OCAMLFIND"; then
 fi
 AC_MSG_RESULT([$OCAMLFIND])
 if test ! "$OCAMLFIND"; then OCAMLFIND=ocamlfind; fi
+
+AC_ARG_VAR(OCAMLLEX, [OCaml lexer generator [ocamllex]])
+AC_MSG_CHECKING([for ocamllex])
+if test ! "$OCAMLLEX"; then OCAMLLEX=`which ocamllex`; fi
+AC_MSG_RESULT([$OCAMLLEX])
 
 AC_MSG_CHECKING([for Flocq])
 AS_IF(

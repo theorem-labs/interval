@@ -19,6 +19,9 @@
 /html/
 /public/
 
+/tools/vdep.ml
+
+*.exe
 *.vo
 *.vok
 *.vos

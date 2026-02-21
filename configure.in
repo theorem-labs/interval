@@ -249,12 +249,12 @@ AC_PROG_CXX
 AC_MSG_NOTICE([building remake...])
 case `$CXX -v 2>&1 | grep -e "^Target:"` in
 *mingw*)
-	$CXX -Wall -O2 -o remake.exe remake.cpp -lws2_32
+	$CXX -Wall -O2 -o remake.exe tools/remake.cpp -lws2_32
 	if test $? != 0; then AC_MSG_FAILURE([failed]); fi
 	REMAKE=./remake.exe
 	;;
 *)
-	$CXX -Wall -O2 -o remake remake.cpp
+	$CXX -Wall -O2 -o remake tools/remake.cpp
 	if test $? != 0; then AC_MSG_FAILURE([failed]); fi
 	REMAKE=./remake
 	;;

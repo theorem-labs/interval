@@ -1961,7 +1961,7 @@ assert (HRx : (-2147483648 <= ZnearestE Rx <= 2147483647)%Z).
 { split; cbn.
   - apply Z.le_trans with (2 := Znearest_ge_floor _ _). now apply Zfloor_lub.
   - apply Z.le_trans with (1 := Znearest_le_ceil _ _). now apply Zceil_glb. }
-assert (Hi : (φ (i)%uint63 < φ (min_int)%uint63)%Z).
+assert (Hi : (Uint63.to_Z i < Uint63.to_Z min_int)%Z).
 { rewrite Hx; [| easy | unfold Rx in Hx0, Hx1; lra].
   unfold min_int, Uint63.to_Z, x. simpl.
   rewrite Prim2SF2R_Prim2B2R. fold x Rx. lia. }
@@ -2221,7 +2221,7 @@ cut (forall n, P n (N.iter n f (0%Z, true))).
   rewrite <-B2SF_Prim2B, is_finite_SF_B2SF in H2.
   assert (Hj : (0 <= j < Z.of_N n)%Z \/ j = Z.of_N n) by lia. clear Hj'.
   now destruct Hj as [Hj | ->]; [now apply IHn_2 | now apply andb_prop in H2]. }
-intros Haux. specialize (Haux (Z.to_N φ (PArray.length a)%uint63)).
+intros Haux. specialize (Haux (Z.to_N (Uint63.to_Z (PArray.length a)))).
 unfold P in Haux. revert H' Haux. destruct N.iter as [i b].
 simpl. intros -> Hè. now apply Hè; [lia | | lia].
 Qed.
@@ -2247,7 +2247,7 @@ cut (forall n, P n (N.iter n f (0%Z, true))).
   rewrite <-B2SF_Prim2B, is_finite_SF_B2SF in H2.
   assert (Hj : (0 <= j < Z.of_N n)%Z \/ j = Z.of_N n) by lia. clear Hj'.
   now destruct Hj as [Hj | ->]; [now apply IHn_2 | now apply andb_prop in H2]. }
-intros Haux. specialize (Haux (Z.to_N φ (PArray.length a)%uint63)).
+intros Haux. specialize (Haux (Z.to_N (Uint63.to_Z (PArray.length a)))).
 unfold P in Haux. revert H' Haux. destruct N.iter as [i b] eqn:Hô.
 simpl. intros -> Hè. rewrite <-B2SF_Prim2B, is_finite_SF_B2SF.
 now apply Hè; [lia | | lia].

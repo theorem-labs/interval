@@ -570,7 +570,7 @@ case Zcompare_spec ; intros Hc.
     2: clear -Hc ; lia.
     2: apply Z.le_le_succ_r, BigN.spec_pos.
     intros H2.
-    apply (f_equal (fun v => Zmod v (2 ^ ((BigN.to_Z (BigN.tail0 y)) + 1)))) in H2.
+    apply (f_equal (fun v => Z.modulo v (2 ^ ((BigN.to_Z (BigN.tail0 y)) + 1)))) in H2.
     revert H2.
     rewrite Zmult_assoc, Z_mod_mult.
     rewrite Zmult_plus_distr_l.
@@ -611,7 +611,7 @@ case Zcompare_spec ; intros Hc.
   now rewrite Z.compare_refl.
   rewrite Z2Pos.id.
   2: apply (Zpower_gt_0 radix2) ; clear ; lia.
-  replace (Zpower 2 (Zpos x - 1)) with (Zmod (Zpos y') (Zpower 2 (Zpos x))).
+  replace (Zpower 2 (Zpos x - 1)) with (Z.modulo (Zpos y') (Zpower 2 (Zpos x))).
   apply sym_eq.
   apply Z.mod_unique_pos with (1 := H3) (2 := H2).
   rewrite Hy2, Hc.
@@ -631,7 +631,7 @@ case Zcompare_spec ; intros Hc.
 - replace r with Z0.
   reflexivity.
   apply sym_eq.
-  replace Z0 with (Zmod (Zpos y') (Zpower 2 (Zpos x))).
+  replace Z0 with (Z.modulo (Zpos y') (Zpower 2 (Zpos x))).
   apply Z.mod_unique_pos with (1 := H3) (2 := H2).
   rewrite Hy2.
   replace (BigN.to_Z (BigN.tail0 y)) with ((BigN.to_Z (BigN.tail0 y)) - Zpos x + Zpos x)%Z by ring.

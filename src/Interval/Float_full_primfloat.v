@@ -798,24 +798,24 @@ assert (Haux_ : forall d,
   2: interval.
   set (y'' := evalPrim penult _).
   intros [_ [_ [_ Hb3]]].
-  replace (_ + _) with (C - Rtrigo_def.exp (IZR φ (kr)%uint63 * (Rpower.ln 2 / 64))
-      + (Rtrigo_def.exp (IZR φ (kr)%uint63 * (Rpower.ln 2 / 64)) +
+  replace (_ + _) with (C - Rtrigo_def.exp (IZR (Uint63.to_Z kr) * (Rpower.ln 2 / 64))
+      + (Rtrigo_def.exp (IZR (Uint63.to_Z kr) * (Rpower.ln 2 / 64)) +
           SF2R radix2 (Prim2SF y'') -
           (Rtrigo_def.exp (xR - IZR (to_Z kq) * Rpower.ln 2) + SF2R radix2 (Prim2SF d')))
       + Rtrigo_def.exp (xR - IZR (to_Z kq) * Rpower.ln 2) + SF2R radix2 (Prim2SF d')) by ring.
   revert Hb3 HC2. fold C xred.
-  generalize (C - Rtrigo_def.exp (IZR φ (kr)%uint63 * (Rpower.ln 2 / 64))).
-  generalize (Rtrigo_def.exp (IZR φ (kr)%uint63 * (Rpower.ln 2 / 64)) +
+  generalize (C - Rtrigo_def.exp (IZR (Uint63.to_Z kr) * (Rpower.ln 2 / 64))).
+  generalize (Rtrigo_def.exp (IZR (Uint63.to_Z kr) * (Rpower.ln 2 / 64)) +
       SF2R radix2 (Prim2SF y'') -
      (Rtrigo_def.exp xred + SF2R radix2 (Prim2SF d'))).
   intros r0 r1 Hr0 Hr1.
   unfold xred.
   replace (xR - IZR (to_Z kq) * Rpower.ln 2) with
-    (xR - IZR (to_Z kq) * Rpower.ln 2 - IZR φ (kr)%uint63 * (Rpower.ln 2 / 64)
-     + IZR φ (kr)%uint63 * (Rpower.ln 2 / 64)) by ring.
+    (xR - IZR (to_Z kq) * Rpower.ln 2 - IZR (Uint63.to_Z kr) * (Rpower.ln 2 / 64)
+     + IZR (Uint63.to_Z kr) * (Rpower.ln 2 / 64)) by ring.
   revert Hxred.
   unfold xred.
-  generalize (xR - IZR (to_Z kq) * Rpower.ln 2 - IZR φ (kr)%uint63 * (Rpower.ln 2 / 64)).
+  generalize (xR - IZR (to_Z kq) * Rpower.ln 2 - IZR (Uint63.to_Z kr) * (Rpower.ln 2 / 64)).
   intros r2 Hr2.
   assert (Hkr_ : 1 <= IZR (Uint63.to_Z kr) <= 63).
   { rewrite Hkr1 in Hkr0. split; apply IZR_le; [lia | easy]. }
@@ -859,14 +859,14 @@ apply Rmult_le_reg_r with (Rpow2 (- to_Z kq)). { apply bpow_gt_0. }
 rewrite Rmult_assoc. rewrite <-bpow_plus. rewrite Z.add_opp_diag_r, Rmult_1_r.
 rewrite bpow_exp, <-exp_plus, opp_IZR. change (IZR radix2) with 2.
 replace (Rtrigo_def.exp _) with (C + SF2R radix2 (Prim2SF y'')
-  - (C - Rtrigo_def.exp (IZR φ (kr)%uint63 * (Rpower.ln 2 / 64)))
-  - (Rtrigo_def.exp (IZR φ (kr)%uint63 * (Rpower.ln 2 / 64))
+  - (C - Rtrigo_def.exp (IZR (Uint63.to_Z kr) * (Rpower.ln 2 / 64)))
+  - (Rtrigo_def.exp (IZR (Uint63.to_Z kr) * (Rpower.ln 2 / 64))
       + SF2R radix2 (Prim2SF y'')
       - (Rtrigo_def.exp (xR + - IZR (to_Z kq) * Rpower.ln 2) + SF2R radix2 (Prim2SF dlb)))
   - SF2R radix2 (Prim2SF dlb)) by ring.
 generalize Hlb3. unfold xred, Rminus at 2. rewrite Ropp_mult_distr_l.
 fold xR.
-generalize (Rtrigo_def.exp (IZR φ (kr)%uint63 * (Rpower.ln 2 / 64)) +
+generalize (Rtrigo_def.exp (IZR (Uint63.to_Z kr) * (Rpower.ln 2 / 64)) +
    SF2R radix2 (Prim2SF y'') -
    (Rtrigo_def.exp (xR + - IZR (to_Z kq) * Rpower.ln 2) + SF2R radix2 (Prim2SF dlb))).
 intros r Hr. unfold Rrnd.rnd, round_mode.
@@ -880,7 +880,7 @@ destruct (Z.eq_dec (Uint63.to_Z kr) 0) as [Hkr | Hkr].
   now apply FLT_exp_valid.
   generalize (Haux_ dlb eq_refl ltac:(rewrite <- Hdlb; interval) Hkr).
   fold y''. generalize (C + SF2R radix2 (Prim2SF y'')). intros r0 Hr0. interval.
-  revert HC2. generalize (C - Rtrigo_def.exp (IZR φ (kr)%uint63 * (Rpower.ln 2 / 64))). intros r0 Hr0.
+  revert HC2. generalize (C - Rtrigo_def.exp (IZR (Uint63.to_Z kr) * (Rpower.ln 2 / 64))). intros r0 Hr0.
   ring_simplify. cbn -[bpow]. interval. }
 
 clear dlb Hdlb.
@@ -921,14 +921,14 @@ apply Rmult_le_reg_r with (Rpow2 (- to_Z kq)). { apply bpow_gt_0. }
 rewrite Rmult_assoc. rewrite <-bpow_plus. rewrite Z.add_opp_diag_r, Rmult_1_r.
 rewrite bpow_exp, <-exp_plus, opp_IZR. change (IZR radix2) with 2.
 replace (Rtrigo_def.exp _) with (C + SF2R radix2 (Prim2SF y'')
-  - (C - Rtrigo_def.exp (IZR φ (kr)%uint63 * (Rpower.ln 2 / 64)))
-  - (Rtrigo_def.exp (IZR φ (kr)%uint63 * (Rpower.ln 2 / 64))
+  - (C - Rtrigo_def.exp (IZR (Uint63.to_Z kr) * (Rpower.ln 2 / 64)))
+  - (Rtrigo_def.exp (IZR (Uint63.to_Z kr) * (Rpower.ln 2 / 64))
       + SF2R radix2 (Prim2SF y'')
       - (Rtrigo_def.exp (xR + - IZR (to_Z kq) * Rpower.ln 2) + SF2R radix2 (Prim2SF dub)))
   - SF2R radix2 (Prim2SF dub)) by ring.
 generalize Hub3. unfold xred, Rminus at 2. rewrite Ropp_mult_distr_l.
 fold xR.
-generalize (Rtrigo_def.exp (IZR φ (kr)%uint63 * (Rpower.ln 2 / 64)) +
+generalize (Rtrigo_def.exp (IZR (Uint63.to_Z kr) * (Rpower.ln 2 / 64)) +
    SF2R radix2 (Prim2SF y'') -
    (Rtrigo_def.exp (xR + - IZR (to_Z kq) * Rpower.ln 2) + SF2R radix2 (Prim2SF dub))).
 intros r Hr. unfold Rrnd.rnd, round_mode.
@@ -942,7 +942,7 @@ destruct (Z.eq_dec (Uint63.to_Z kr) 0) as [Hkr | Hkr].
   now apply FLT_exp_valid.
   generalize (Haux_ dub eq_refl ltac:(rewrite <- Hdub; interval) Hkr).
   fold y''. generalize (C + SF2R radix2 (Prim2SF y'')). intros r0 Hr0. interval.
-  revert HC2. generalize (C - Rtrigo_def.exp (IZR φ (kr)%uint63 * (Rpower.ln 2 / 64))). intros r0 Hr0.
+  revert HC2. generalize (C - Rtrigo_def.exp (IZR (Uint63.to_Z kr) * (Rpower.ln 2 / 64))). intros r0 Hr0.
   ring_simplify. cbn -[bpow]. interval.
 Qed.
 

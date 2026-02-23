@@ -187,23 +187,27 @@ destruct (total_order_T x0 x) as [[H1|H2]|H3]; last 2 first.
   case: (Cor_Taylor_Lagrange x x0 n (fun n r => (Dn n r))
     (Hlim _ _ (Rgt_lt _ _ H3) Hx Hx0) x0 x H0 H) => [c [Hc Hc1]].
   exists c.
-  have Hdc : dom c.
+  split.
     move: Hdom; rewrite /connected; move/(_ x x0); apply=>//.
     by case: (Hc1 Hneq)=> [J|K]; lra.
-  split=>//; split; last by case:(Hc1 Hneq);rewrite /=; [right|left]; intuition.
-  rewrite sum_f_to_big in Hc.
-  exact: Hc.
+  split.
+    rewrite sum_f_to_big in Hc.
+    exact: Hc.
+  move: (Hc1 Hneq).
+  clear; lra.
 have H0 : (x0 <= x0 <= x)%R by auto with real.
 have H : (x0 <= x <= x)%R by auto with real.
 case: (Cor_Taylor_Lagrange x0 x n (fun n r => Dn n r)
   (Hlim _ _ (Rgt_lt _ _ H1) Hx0 Hx) x0 x H0 H) => [c [Hc Hc1]].
 exists c.
-have Hdc : dom c.
-  move: Hdom; rewrite /connected; move/(_ x0 x); apply=>//.
-  by case: (Hc1 Hneq)=> [J|K]; lra.
-split=>//; split; last by case:(Hc1 Hneq);rewrite /=; [right|left]; intuition.
-rewrite sum_f_to_big in Hc.
-exact: Hc.
+  split.
+    move: Hdom; rewrite /connected; move/(_ x0 x); apply=>//.
+    by case: (Hc1 Hneq)=> [J|K]; lra.
+  split.
+    rewrite sum_f_to_big in Hc.
+    exact: Hc.
+  move: (Hc1 Hneq).
+  clear; lra.
 Qed.
 
 End NDerive.

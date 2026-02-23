@@ -590,7 +590,7 @@ intros d Hd.
 rewrite digits_conversion, Hd.
 rewrite shift_correct, Zmult_1_l.
 fold (Zpower beta (Zpos d)).
-unfold Z.div, Zmod.
+unfold Z.div, Z.modulo.
 assert (Zpower beta (Zpos d) > 0)%Z.
 apply Z.lt_gt.
 now apply Zpower_gt_0.

@@ -226,6 +226,12 @@ let wit_ltac_in_term = Ltac_plugin.Tacarg.wit_ltac_in_term
 let wit_ltac_in_term = Ltac_plugin.Tacarg.wit_tactic
 #endif
 
+#if COQVERSION >= 90200
+let interp_definition = ComDefinition.interp_definition ~poly:PolyFlags.default
+#else
+let interp_definition = ComDefinition.interp_definition
+#endif
+
 let perform_tac nam bl tac =
   let arg = Genarg.in_gen (Genarg.rawwit wit_ltac_in_term) tac in
   let term = CAst.make (cgenarg arg) in
@@ -236,7 +242,7 @@ let perform_tac nam bl tac =
     | Some n -> n in
   let evd = Evd.from_env env in
   let evd, (body, typ), impargs =
-    ComDefinition.interp_definition ~program_mode:false env evd Names.Id.Map.empty bl None term None in
+    interp_definition ~program_mode:false env evd Names.Id.Map.empty bl None term None in
   let typ =
     match typ with
     | Some t -> t
@@ -250,8 +256,11 @@ let perform_tac nam bl tac =
   | _ ->
        Feedback.msg_notice (pr_type env evd typ)
 
+#if COQVERSION >= 90200
+#else
 let __coq_plugin_name = PLOTPLUGIN
 let _ = Mltop.add_known_module __coq_plugin_name
+#endif
 
 #if COQVERSION >= 81900
 let vtreadproofopt = Vernactypes.vtreadproofopt
@@ -279,6 +288,9 @@ let () =
     ~classifier:(fun ~atts:_ _ -> classify_as_query)
 #else
     ~classifier:(fun _ -> classify_as_query)
+#endif
+#if COQVERSION >= 90200
+    ~ignore_kw:false
 #endif
     ?entry:None
     [TyML (false,
@@ -311,6 +323,9 @@ let () =
 let () =
   vernac_extend
     ~command:"VernacDo"
+#if COQVERSION >= 90200
+    ~ignore_kw:false
+#endif
     ?entry:None
     [TyML (false,
         TyTerminal ("Def",

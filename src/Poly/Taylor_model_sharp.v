@@ -2220,9 +2220,15 @@ Lemma TM_power_int_correct (p : Z) (x0 : R) (X0 X : I.type) n :
 Proof.
 move=> Hsubs Hnex.
 rewrite /TM_power_int.
-case Ep: p => [|p'|p']; last case E0: apart0;
-  try apply: TM_power_int_correct_aux; intuition.
-constructor =>//.
+case Ep: p => [|p'|p'].
+- apply: TM_power_int_correct_aux ; try easy.
+  now left.
+- apply: TM_power_int_correct_aux ; try easy.
+  now left.
+case E0: apart0.
+apply: TM_power_int_correct_aux ; try easy.
+now right.
+constructor.
 by move=> *; rewrite I.nai_correct.
 by move=> Hx; rewrite /= I.nai_correct.
 by rewrite I.nai_correct.

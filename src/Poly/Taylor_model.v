@@ -509,19 +509,17 @@ Lemma Isign_large_Xabs (u : U) (tf : T) (Y X : I.type) f :
   end.
 Proof.
 intros Hmain.
-case: I.sign_large (I.sign_large_correct (eval u tf Y X)) =>//.
+case: I.sign_large (I.sign_large_correct (eval u tf Y X)); try easy.
 - move=> H x Hx.
   rewrite (H (f x)) /= ?Rabs_R0 //.
   exact: eval_correct Hx.
 - move=> H x Hx.
-  set fx := f x.
-  have [|Hfx Hsign] := H fx.
+  have [|Hfx Hsign] := H (f x).
   exact: eval_correct Hx.
   rewrite /Xabs Hfx /=; congr Xreal.
   by rewrite Rabs_left1.
 move=> H x Hx.
-set fx := f x.
-have [|Hfx Hsign] := H fx.
+have [|Hfx Hsign] := H (f x).
 exact: eval_correct Hx.
 rewrite /Xabs Hfx /=; congr Xreal.
 by rewrite Rabs_right; auto with real.

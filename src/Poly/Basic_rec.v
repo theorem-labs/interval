@@ -31,6 +31,7 @@ make it possible to compute the list [:: u(0); u(1);...; u(n)] for
 a given function u defined by an order-1 (resp. order-2) recurrence.
 *)
 
+Unset SsrOldRewriteGoalsOrder.
 Set Implicit Arguments.
 Unset Strict Implicit.
 Unset Printing Implicit Defensive.
@@ -187,7 +188,7 @@ Lemma nth_rec1up_indep d1 d2 m1 m2 n :
   nth d1 (rec1up m1) n = nth d2 (rec1up m2) n.
 Proof.
 move=> h1 h2.
-rewrite !nth_rev; first last.
+rewrite !nth_rev.
 - by rewrite size_loop1 /=; move: h1 h2; iomega_le.
 - by rewrite size_loop1 /=; move: h1 h2; iomega_le.
 rewrite !size_loop1 /= !addn1 !subSS.
@@ -522,7 +523,7 @@ Lemma nth_rec2up_indep d1 d2 m1 m2 n : n <= m1 -> n <= m2 ->
   nth d1 (rec2up m1) n = nth d2 (rec2up m2) n.
 Proof.
 move=> h1 h2.
-rewrite !nth_rev; first last.
+rewrite !nth_rev.
 - by rewrite size_rec2down /=; move: h1 h2; iomega_le.
 - by rewrite size_rec2down /=; move: h1 h2; iomega_le.
 rewrite !size_rec2down /= !subSS.

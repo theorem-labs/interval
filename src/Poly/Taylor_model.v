@@ -30,6 +30,7 @@ Require Import Bound.
 Require Import Bound_quad.
 Require Import Univariate_sig.
 
+Set SsrOldRewriteGoalsOrder.
 Set Implicit Arguments.
 Unset Strict Implicit.
 Unset Printing Implicit Defensive.

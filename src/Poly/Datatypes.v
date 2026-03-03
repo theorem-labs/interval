@@ -31,6 +31,7 @@ Require Import Interval.
 Require Import Xreal.
 Require Import Basic_rec.
 
+Set SsrOldRewriteGoalsOrder.
 Set Implicit Arguments.
 Unset Strict Implicit.
 Unset Printing Implicit Defensive.

@@ -298,7 +298,8 @@ Lemma pow_contains_0 (X : I.type) (n : Z) :
   contains (I.convert (I.power_int prec X n)) (Xreal 0).
 Proof.
 move=> Hn HX.
-rewrite (_: (Xreal 0) = (Xpower_int (Xreal 0) n)); first exact: I.power_int_correct.
+replace (Xreal 0) with (Xpower_int (Xreal 0) n).
+exact: I.power_int_correct.
 case: n Hn =>//= p Hp; rewrite pow_ne_zero //.
 by zify; auto with zarith.
 Qed.

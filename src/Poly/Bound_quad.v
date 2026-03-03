@@ -99,7 +99,7 @@ apply: J.add_correct;
   |apply: J.mul_correct;
     [exact: J.power_int_correct|exact: Pol.horner_correct]].
 rewrite 2!PolR.hornerE.
-rewrite (@big_nat_leq_idx _ _ _ (3 + (PolR.size p - 3))).
+rewrite -> (@big_nat_leq_idx _ _ _ (3 + (PolR.size p - 3))).
 rewrite big_mkord.
 rewrite 3?big_ord_recl -/a0 -/a1 -/a2 ![[the Monoid.law _ of Rplus] _]/= /q3 PolR.size_tail.
 (* simpl Z.of_nat. *)

@@ -24,6 +24,7 @@ From mathcomp Require Import ssreflect ssrfun ssrbool eqtype ssrnat seq fintype 
 
 Require Import Stdlib.
 Require Import MathComp.
+Set SsrOldRewriteGoalsOrder.  (* change Set to Unset when porting the file, then remove the line when requiring MathComp >= 2.6 *)
 
 Lemma is_RInt_translation_add V g a b x Ig :
   @is_RInt V g (a + x) (b + x) Ig ->

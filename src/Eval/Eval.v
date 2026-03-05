@@ -32,6 +32,7 @@ Require Import Interval_compl.
 Require Import Taylor_model.
 Require Import Tree.
 Require Import Prog.
+Set SsrOldRewriteGoalsOrder.  (* change Set to Unset when porting the file, then remove the line when requiring MathComp >= 2.6 *)
 
 Definition no_floor_op op :=
   match op with

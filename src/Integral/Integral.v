@@ -27,7 +27,8 @@ Require Import Xreal.
 Require Import Interval.
 Require Import Taylor_model.
 Require Import Interval_compl.
-Set SsrOldRewriteGoalsOrder.  (* change Set to Unset when porting the file, then remove the line when requiring MathComp >= 2.6 *)
+
+Unset SsrOldRewriteGoalsOrder.  (* remove the line when requiring MathComp >= 2.6 *)
 
 Section Missing.
 
@@ -228,9 +229,9 @@ split.
       apply: filter_imp titi => x [y [Hy1 Hy2]] I HI.
       rewrite -(is_RInt_unique _ _ _ _ HI).
       by rewrite  (is_RInt_unique _ _ _ _ Hy1).
-    - move => u v [Hau Hu] [Hvu Hv] I HI.
-      suff Hfau : is_RInt f a u (RInt f a u).
-      suff Hfav : is_RInt f a v (RInt f a v).
+    - move => u v [Hau Hu] [Hav Hv] I HI.
+      assert (Hfau := RInt_correct f a u Hau).
+      assert (Hfav := RInt_correct f a v Hav).
       suff -> : (I = plus (minus If (RInt f a u)) (minus (RInt f a v) If))%R.
       rewrite /ball_norm.
       rewrite /minus.
@@ -246,13 +247,13 @@ split.
       exact: Rlt_le.
       rewrite /pos_div_2 /=; lra.
       rewrite -opp_minus -[minus (RInt f a v) If]opp_minus. rewrite -opp_plus.
-      rewrite -minus_trans /minus -opp_RInt_swap. rewrite opp_plus !opp_opp.
-      rewrite RInt_Chasles. symmetry; apply: is_RInt_unique => // .
+      rewrite -minus_trans /minus -opp_RInt_swap.
+      apply: ex_RInt_swap; eexists; exact: Hfau.
+      rewrite opp_plus !opp_opp.
+      rewrite RInt_Chasles.
       apply: ex_RInt_swap; eexists; exact: Hfau.
       eexists; exact: Hfav.
-      apply: ex_RInt_swap; eexists; exact: Hfau.
-      apply: RInt_correct => // .
-      apply: RInt_correct => // .
+      symmetry; exact: is_RInt_unique.
 - intros [Hab Hb].
   refine (proj1 (filterlimi_locally_cauchy _ _) _).
     apply: filter_imp Hab.
@@ -459,7 +460,7 @@ case: cst_sgn => [f_pos|f_neg].
 - have Habs : forall x , Rmin a b < x < Rmax a b -> - (f x) = Rabs (f x).
     by move => x Hx; rewrite Rabs_left1 //; apply: f_neg; lra.
   apply: (is_RInt_ext _ _ _ _ _ Habs).
-  rewrite Rabs_left1.
+  rewrite -> Rabs_left1.
   apply: is_RInt_opp => // .
   apply: (is_RInt_le_0 _ a b _ le_ab) => // .
     exact: fint.
@@ -549,8 +550,8 @@ refine (proj2 (ex_RInt_gen_cauchy_left _ _) _).
 split.
 - apply: filter_prod_at_point_l; first exact: (at_right_open_interval a).
   move => y Hxay; apply: ex_RInt_continuous => z Hz.
-  rewrite Rmin_left in Hz; last by lra.
-  rewrite Rmax_right in Hz; last by lra.
+  rewrite -> Rmin_left in Hz by lra.
+  rewrite -> Rmax_right in Hz by lra.
   apply: continuous_mult.
     by apply: Cf; lra.
     by apply: Cg; lra.
@@ -703,8 +704,8 @@ refine (proj2 (ex_RInt_gen_cauchy _ _) _).
 split.
 - apply: filter_prod_at_point_infty.
   move => x y Hxay; apply: ex_RInt_continuous => z Hz.
-  rewrite Rmin_left in Hz; last by lra.
-  rewrite Rmax_right in Hz; last by lra.
+  rewrite -> Rmin_left in Hz by lra.
+  rewrite -> Rmax_right in Hz by lra.
   apply: continuous_mult.
     by apply: Cf; lra.
     by apply: Cg; lra.
@@ -759,12 +760,11 @@ split.
   eapply Rle_trans.
     exact: norm_scal.
   rewrite /norm /= /abs /= .
-  rewrite (Rabs_pos_eq (g x)).
+  rewrite -> (Rabs_pos_eq (g x)) by (apply Hg; lra).
   apply: Rmult_le_compat_r; first by (apply: Hg; lra).
   have Hax : a <= x by lra.
   suff: Rabs (f x) <= Rmax (Rabs l) (Rabs u) by lra.
     by apply: RmaxAbs; move: (Hgoodorder_bis x Hax) ;lra.
-  by apply: Hg; lra.
 Qed.
 
 End IntegralTactic.

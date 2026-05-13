@@ -24,7 +24,7 @@ From mathcomp Require Import ssreflect ssrfun ssrbool eqtype ssrnat seq fintype 
 
 Require Import Stdlib.
 Require Import MathComp.
-Set SsrOldRewriteGoalsOrder.  (* change Set to Unset when porting the file, then remove the line when requiring MathComp >= 2.6 *)
+Unset SsrOldRewriteGoalsOrder.  (* remove the line when requiring MathComp >= 2.6 *)
 
 Lemma is_RInt_translation_add V g a b x Ig :
   @is_RInt V g (a + x) (b + x) Ig ->
@@ -202,8 +202,10 @@ Lemma is_derive_n_inv_pow :
   (\big[Rmult/1%R]_(i < n) - INR (m + i) / x ^ (m + n))%R.
 Proof.
 move=> m Hm; help_is_derive_n n x.
-- move=> x Hx; rewrite big1 /= ?addn0; first by field; apply: pow_nonzero.
+- move=> x Hx.
+  rewrite big1 /= ?addn0.
   by case.
+  apply Logic.eq_sym, Rmult_1_l.
 - move=> Hx; auto_derive; first by apply: pow_nonzero.
   rewrite big_ord_recl big_ord0 /= addn0 addn1 /= Rmult_1_l Rmult_1_r.
   apply: Rdiv_eq_reg.
@@ -269,7 +271,7 @@ rewrite big_ord_recl; rewrite [INR ord0]/= Rminus_0_r Rmult_assoc.
 apply is_derive_n_scal_l.
 rewrite S_INR.
 replace (a - (INR n + 1)) with (a - 1 - INR n) by ring.
-rewrite (eq_bigr (P := xpredT) (fun i2 : 'I_n => a - 1 - INR i2)); last first.
+rewrite (eq_bigr (P := xpredT) (fun i2 : 'I_n => a - 1 - INR i2)).
 move=> [i Hi] _; rewrite plus_INR /=; ring.
 exact: IHn.
 Qed.

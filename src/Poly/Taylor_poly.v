@@ -35,17 +35,6 @@ Unset Printing Implicit Defensive.
 Module TaylorPoly (C : FullOps) (P : PolyOps C).
 (** Needs functions defining the recurrences, as well as rec1, rec2, grec1. *)
 
-Definition cst_rec (x : C.T) (n : nat) := C.mask C.zero x.
-
-Definition var_rec (a b : C.T) (n : nat) := C.mask (C.mask C.zero a) b.
-
-Definition T_cst c (x : C.T) := P.rec1 cst_rec (C.mask c x).
-(** Note that in addition to the Taylor expansion point that is
-the 2nd parameter of T_cst, the first one is the value of
-the constant itself. *)
-
-Definition T_var x := P.rec2 var_rec x (C.mask C.one x).
-
 Section PrecIsPropagated1.
 Variable u : C.U.
 

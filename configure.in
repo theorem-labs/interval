@@ -70,6 +70,18 @@ fi
 AC_MSG_RESULT([$OCAMLFIND])
 if test ! "$OCAMLFIND"; then OCAMLFIND=ocamlfind; fi
 
+# Rocq 9.0 renamed the findlib package coq-core to rocq-runtime. Probe for it
+# rather than relying on the version number, so that this also works for
+# distributions that keep the old name around.
+if test "$COQROOT" = coq-core; then
+   AC_MSG_CHECKING([for findlib package rocq-runtime])
+   AS_IF(
+     [ $OCAMLFIND query rocq-runtime > /dev/null 2>&1 ],
+     [ AC_MSG_RESULT([yes])
+       COQROOT=rocq-runtime ],
+     [ AC_MSG_RESULT([no, using coq-core]) ])
+fi
+
 AC_ARG_VAR(OCAMLLEX, [OCaml lexer generator [ocamllex]])
 AC_MSG_CHECKING([for ocamllex])
 if test ! "$OCAMLLEX"; then OCAMLLEX=`which ocamllex`; fi
@@ -270,5 +282,5 @@ echo "Language tactics        $lang_tac"
 echo "Plot tactic            $tactic_mode"
 echo
 
-AC_CONFIG_FILES([Remakefile src/Plot.v src/Missing/Int63Compat.v src/Missing/MathComp1or2.v])
+AC_CONFIG_FILES([Remakefile src/Plot.v src/Plot/META.coq-interval src/Missing/Int63Compat.v src/Missing/MathComp1or2.v])
 AC_OUTPUT

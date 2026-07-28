@@ -57,7 +57,7 @@ all: $(VOFILES)
 
 clean: src/clean testsuite/clean
 
-CONFIGURED_FILES = Remakefile src/Plot.v src/Missing/Int63Compat.v src/Missing/MathComp1or2.v
+CONFIGURED_FILES = Remakefile src/Plot.v src/Plot/META.coq-interval src/Missing/Int63Compat.v src/Missing/MathComp1or2.v
 
 $(CONFIGURED_FILES): %: %.in config.status
 	./config.status $@
@@ -103,7 +103,7 @@ src/clean:
 	for d in */; do \
 	  rm -f $d/.coq-native/*.o $d/.coq-native/*.cm*; done
 	find . -type d -name ".coq-native" -empty -prune -exec rmdir "{}" \;
-	rm -f Missing/Int63Compat.v Plot/interval_plot.ml Plot/interval_plot.cm* Plot/interval_plot.o Plot.v
+	rm -f Missing/Int63Compat.v Plot/interval_plot.ml Plot/interval_plot.cm* Plot/interval_plot.o Plot/META.coq-interval Plot.v
 
 check: src/Tactic.vo src/Plot.vo
 	set +e

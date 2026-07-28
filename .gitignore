@@ -15,6 +15,7 @@
 /src/Missing/Int63Compat.v
 /src/Missing/MathComp1or2.v
 /src/Plot/interval_plot.ml
+/src/Plot/META.coq-interval
 
 /html/
 /public/

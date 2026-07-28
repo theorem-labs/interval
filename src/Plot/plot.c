@@ -208,22 +208,29 @@ let pr_type env evd typ =
   | exception Unrecognized _ ->
       Printer.pr_econstr_env penv evd typ
 
-#if COQVERSION >= 81800
-let cgenarg a = Constrexpr.CGenarg a
-#else
-let cgenarg a = Constrexpr.CHole (None, Namegen.IntroAnonymous, Some a)
-#endif
-
 #if COQVERSION >= 90100
 let next_global_ident_away id avoid = Namegen.next_global_ident_away (Global.safe_env ()) id avoid
 #else
 let next_global_ident_away = Namegen.next_global_ident_away
 #endif
 
-#if COQVERSION >= 90100
-let wit_ltac_in_term = Ltac_plugin.Tacarg.wit_ltac_in_term
+/* Coq 9.3 stopped using genargs for constr syntax extensions: CGenarg now
+   carries a GenConstr.raw instead of a Genarg.rawarg. */
+#if COQVERSION >= 90300
+let ltac_in_term tac =
+  Constrexpr.CGenarg (GenConstr.Raw (Ltac_plugin.Tacarg.wit_ltac_in_term, tac))
+#elif COQVERSION >= 90100
+let ltac_in_term tac =
+  Constrexpr.CGenarg
+    (Genarg.in_gen (Genarg.rawwit Ltac_plugin.Tacarg.wit_ltac_in_term) tac)
+#elif COQVERSION >= 81800
+let ltac_in_term tac =
+  Constrexpr.CGenarg
+    (Genarg.in_gen (Genarg.rawwit Ltac_plugin.Tacarg.wit_tactic) tac)
 #else
-let wit_ltac_in_term = Ltac_plugin.Tacarg.wit_tactic
+let ltac_in_term tac =
+  Constrexpr.CHole (None, Namegen.IntroAnonymous,
+    Some (Genarg.in_gen (Genarg.rawwit Ltac_plugin.Tacarg.wit_tactic) tac))
 #endif
 
 #if COQVERSION >= 90200
@@ -233,8 +240,7 @@ let interp_definition = ComDefinition.interp_definition
 #endif
 
 let perform_tac nam bl tac =
-  let arg = Genarg.in_gen (Genarg.rawwit wit_ltac_in_term) tac in
-  let term = CAst.make (cgenarg arg) in
+  let term = CAst.make (ltac_in_term tac) in
   let env = Global.env () in
   let name =
     match nam with
